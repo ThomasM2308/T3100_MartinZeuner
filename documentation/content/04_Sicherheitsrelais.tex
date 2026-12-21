@@ -55,9 +55,9 @@
 % KI-Rohfassung (Claude, 09.11.2026) auf Basis der Autorenangaben und der Betriebsanleitung; prüfen,
 % überarbeiten und im KI-Anhang offenlegen. Stand: Umbau noch nicht ausgeführt, Ergebnisse als TODO.
 
-Das Sicherheitsrelais PILZ PNOZ s4  ist am Prototyp auf einer Hutschiene befestigt. Auf der  Hutschiene sind bereits die Relais für die Motoren montiert. Deshalb ist die Hutschiene bereits gut bestückt. Demnach ist für das Sicherheitsrelais an diesem Ort kein geeigneter Platz verfügbar. Ebenfalls ist die Kabelverlegung am Sicherheitsrelais nur provisorisch und nicht elegant gelöst. Die Montage ist provisorisch und die Leitungen sind ungeordnet geführt (vgl. Abbildung~\ref{fig:pnoz_ist_montage}).
+Das Sicherheitsrelais PILZ PNOZ s4 ist am Prototyp auf einer Hutschiene befestigt. Auf der Hutschiene sind bereits die Relais für die Motoren montiert. Deshalb ist die Hutschiene bereits gut bestückt. Demnach ist für das Sicherheitsrelais an diesem Ort kein geeigneter Platz verfügbar. Ebenfalls ist die Kabelverlegung am Sicherheitsrelais nur provisorisch und nicht elegant gelöst. Die Montage ist provisorisch und die Leitungen sind ungeordnet geführt (vgl. Abbildung~\ref{fig:pnoz_ist_montage}).
 
-Die Motoren werden von der SPS über Koppelrelais angesteuert. Die Sicherheitskontakte des PNOZ s4 sind nachträglich in die Plusleitungen zwischen Koppelrelais und Motoren eingefügt worden. Der Kontakt 13/14 trennt den Motor der horizontalen Achse, der Kontakt 23/24 den Motor der vertikalen Achse. Über den Kontakt 33/34 wird das Druckluftventil auf dem Bauteilträger mit 24\,V versorgt (vgl. Abbildung~\ref{fig:ventil}). Der Not-Halt-Taster bleibt am Hochregallager montiert (vgl. Abbildung~\ref{fig:not_halt}).
+Die Motoren werden von der SPS über Koppelrelais angesteuert. Die Sicherheitskontakte des PNOZ s4 sind nachträglich in die Plusleitungen zwischen Koppelrelais und Motoren eingefügt worden. Der Kontakt 13/14 trennt den Motor der horizontalen Achse, der Kontakt 23/24 den Motor der vertikalen Achse. Über den Kontakt 33/34 wird das Druckluftventil auf dem Bauteilträger mit 24\,V versorgt. Der Not-Halt-Taster bleibt am Hochregallager montiert.
 
 Im Rahmen dieser Arbeit wird das Relais versetzt und die bestehende Verdrahtung geprüft. Das Verschaltungsprinzip und die Sicherheitsfunktion bleiben dabei unverändert. Auffälligkeiten werden dokumentiert und als Empfehlung festgehalten.
 
@@ -95,9 +95,9 @@ Im Rahmen dieser Arbeit wird das Relais versetzt und die bestehende Verdrahtung 
 Als neuer Montageort wird die Hutschiene auf dem Bauteilträger rechts neben dem Switch gewählt. Die Betriebsanleitung fordert eine Montage auf einer 35-mm-Hutschiene \cite{pilz_pnoz_s4}. Der Platz sollte eine übersichtliche Leitungsführung und einen guten Zugang zu den Klemmen ermöglichen.
 
 Die Betriebsanleitung sieht außerdem den Einbau in einen Schaltschrank mit mindestens Schutzart IP54 vor \cite{pilz_pnoz_s4}. 
-Der offene Bauteilträger erfüllt diese Vorgabe nicht. Diese Abweichung wird toleriert, da die Analge als prototyp betrieben wird. Beim Betrieb in dem Labor ist nicht mit Spritzwasser oder Staub zu rechnen. 
+Der offene Bauteilträger erfüllt diese Vorgabe nicht. Diese Abweichung wird toleriert, da die Anlage als Prototyp betrieben wird. Beim Betrieb in dem Labor ist nicht mit Spritzwasser oder Staub zu rechnen. 
 
-Durch die neue Position werden längere Leitungen zum Not-Halt-Taster und zu den Motoren benötigt. Dafür sind zwei fünfadrige Leitungen mit je 3\,m Länge vorgesehen. Vier Adern verbinden jeweils die Schaltkontakte des Not-Halts. Zwei weitere Adern verbinden die Kontakte 13/14 mit Relais und dem Vertikalmotor. Die Kontakte und 23/24 sind an weitere Adern angeschlossen und verbinden Relais und den Horizontalmotor.
+Durch die neue Position werden längere Leitungen zum Not-Halt-Taster und zu den Motoren benötigt. Dafür sind zwei fünfadrige Leitungen mit je 3\,m Länge vorgesehen. Vier Adern der ersten Leitung verbinden die Schaltkontakte des Not-Halt-Tasters mit dem Sicherheitsrelais. In der zweiten Leitung verbinden zwei Adern die Kontakte 13/14 mit dem Koppelrelais und dem Motor der horizontalen Achse. Zwei weitere Adern verbinden die Kontakte 23/24 mit dem Koppelrelais und dem Motor der vertikalen Achse.
 
 
 \subsection{Prüfung der bestehenden Verdrahtung}
@@ -145,9 +145,9 @@ Aus der Verdrahtung ergeben sich drei Funktionen:
 Durch die Brücke zwischen S12 und S34 ist ein automatischer Start eingestellt. Nach dem Entriegeln des Not-Halts schließen die Sicherheitskontakte dann ohne separate Quittierung. Die Betriebsanleitung weist darauf hin, dass in diesem Fall Maßnahmen gegen einen unerwarteten Wiederanlauf vorzusehen sind \cite{pilz_pnoz_s4}. %Todo Was wird heir gemacht?
 
 
-Jeder Motor wird nur über einen Sicherheitskontakt getrennt. Der Eingangskreis vom Not-Halttaster ist zweikanalig ausgeführt, die Abschaltung der einzelnen Motoren dagegen einkanalig, aber über redundante Sicherheitskontakte.
+Jeder Motor wird nur über einen Sicherheitskontakt getrennt. Der Eingangskreis vom Not-Halt-Taster ist zweikanalig ausgeführt, die Abschaltung der einzelnen Motoren dagegen einkanalig, aber über redundante Sicherheitskontakte.
 
-Die Sicherheitskontakte sind bei 24\,V DC für induktive Lasten (DC-13) mit bis zu 5\,A ausgelegt, abhängig von der Gerätevariante \cite{pilz_pnoz_s4}. Bei induktiven Lasten fordert die Anleitung eine geeignete Schutzbeschaltung. Diese Schutzbeschaltung ist bisher nicht umgesetzt. Auch deshalb ist die Platzierung des Relais an einem geeigneten Montageort sinnvoll. So kann in einer ZUkünftigen Arbeit die Schutzbeschaltung umgesetzt werden.
+Die Sicherheitskontakte sind bei 24\,V DC für induktive Lasten (DC-13) mit bis zu 5\,A ausgelegt, abhängig von der Gerätevariante \cite{pilz_pnoz_s4}. Bei induktiven Lasten fordert die Anleitung eine geeignete Schutzbeschaltung. Diese Schutzbeschaltung ist bisher nicht umgesetzt. Auch deshalb ist die Platzierung des Relais an einem geeigneten Montageort sinnvoll. So kann in einer zukünftigen Arbeit die Schutzbeschaltung umgesetzt werden.
 
 Die Befunde werden mit dem Betreuer besprochen. Die Verdrahtung bleibt zunächst unverändert.
 
@@ -167,7 +167,7 @@ Die Umsetzung des Sicherheitsrelais erfolgt in den folgenden Arbeitsschritten:
   \item Die Verdrahtung wird anhand von Tabelle~\ref{tab:pnoz_klemmen} kontrolliert, bevor die Anlage wieder eingeschaltet wird.
 \end{enumerate}
 
-Durch den neuen Montageort sitzt das Relais an einer festen Position neben den übrigen Steuerungskomponentenund kann in folgeprojekten Problemlos mit einer Schutzbeschaltung erweitert werden. Durch diesen Eingriff wirkt die Anlage deutlich aufgeräumter und professioneller. 
+Durch den neuen Montageort sitzt das Relais an einer festen Position neben den übrigen Steuerungskomponenten und kann in Folgeprojekten problemlos mit einer Schutzbeschaltung erweitert werden. Durch diesen Eingriff wirkt die Anlage deutlich aufgeräumter und professioneller. 
 % TODO: Foto nach dem Umbau ergänzen (Gegenüberstellung vorher/nachher).
 
 \subsection{Funktionsprüfung}
@@ -193,6 +193,6 @@ Nach dem Umbau wird die Sicherheitsfunktion geprüft. Tabelle~\ref{tab:pnoz_test
 % INHALT:  Relais umgesetzt und geprüft? Offene Befunde/Empfehlungen, Überleitung zu Kapitel 5
 
 Das Sicherheitsrelais wurde an einen geeigneten Montageplatz neben dem Switch versetzt und die bestehende Verdrahtung geprüft. 
-Teilweise wurden Abweichungen von der Betriebsanleitung festgestellt. Diese wurden aufgefüfrt und können in zukünftigen Arbeiten umgesetzt werden.
+Teilweise wurden Abweichungen von der Betriebsanleitung festgestellt. Diese wurden aufgeführt und können in zukünftigen Arbeiten umgesetzt werden.
 
 Eine Rückmeldung des Relaiszustands an die SPS ist nicht Teil dieser Arbeit und wird ebenfalls im Ausblick aufgegriffen. Das folgende Kapitel beschreibt die Umstellung des QR-Code-Scanners auf Ethernet.
