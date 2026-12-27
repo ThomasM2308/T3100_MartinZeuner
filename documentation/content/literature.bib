@@ -1,3 +1,35 @@
+% #####################################################################################################
+% ##  BILDQUELLEN DER VORGÄNGER                                                                      ##
+% #####################################################################################################
+% Abbildungen in Kapitel 2, übernommen aus Zorko & Schaal, T3_3100. Die Originalquellen stammen aus deren
+% Literaturverzeichnis (S. 48-49), die Nummern in Klammern sind die Nummern dort. Stand: 27.12.2026
+%
+%   [x] KoordinatensystemAufbau.png                  S. 5   ohne Quellenangabe bei den Vorgängern
+%   [x] EVAPrinzip.png                               S. 9   [20] -> bild_eva_delst
+%   [x] S7-1500.png                                  S. 9   [19] -> bild_s7_1500_siemens
+%   [x] BusTopologien.png                            S. 15  [6]  -> bild_topologien_drivecon
+%   [x] IOLinkArchitektur.png                        S. 17  [5]  -> bild_iolink_system_2024
+%   [x] IOLinkAnschluss.png                          S. 17  [5]  -> bild_iolink_system_2024
+%   [x] IOLinkMaster.png                             S. 18  [9]  -> bild_al1100_ifm
+%
+% Kennzeichnung: Bildunterschrift nennt nur die Originalquelle; der Hinweis auf die Übernahme aus der
+% Vorgängerarbeit steht einmal in der Einleitung von Kapitel 2.
+% Hinweis S7-1500.png: Der Link der Vorgänger zeigt das Bild nicht mehr (geprüft 27.12.2026). Quelle auf
+% Wunsch der Autoren beibehalten.
+%
+% MIT KI ERSTELLTE GRAFIKEN (Claude, Anthropic; 27.12.2026), in Kapitel 2 als "eigene Darstellung" gekennzeichnet:
+%   - not_halt_kette.pdf         Wirkungsweise des Not-Halts
+%   - rs232_zu_ethernet.pdf      Vom RS232-Zeichen zum Ethernet-Paket
+%   - scannerweg_netzwerk.pdf    Weg der Scannerdaten nach der Umstellung
+%
+% NOCH TO-DO:
+%   [ ] Bei den Bildquellen sichtbar angeben, dass diese drei Grafiken mit KI erstellt wurden, und sie im
+%       KI-Anhang (102_NutzungKünstlicherIntelligenzen.tex) aufführen. Formulierungsvorschlag:
+%       "Die Abbildungen 8, 9 und 10 wurden mit Unterstützung von Claude (Anthropic) erstellt und von den
+%       Autoren geprüft." (Nummern vor der Abgabe kontrollieren)
+%   [ ] Mit dem Betreuer klären, ob die Herstellerbilder verwendet werden dürfen.
+% #####################################################################################################
+
 % =====================================================================================================
 % Literaturdatenbank – nur Quellen eintragen, die ihr tatsächlich vorliegen habt.
 % Felder mit TODO beim Beschaffen der Quelle ausfüllen (Titel, Ausgabe, Jahr exakt vom Dokument).
@@ -7,20 +39,19 @@
 
 % --- Vorgängerarbeiten -------------------------------------------------------------------------------
 @thesis{schaal_zorko_t3100,
-  author      = {Schaal, TODO and Zorko, TODO},
+  author      = {Zorko, Maximilian and Schaal, Willi},
   title       = {Automatisiertes Modell-Hochregallager},
-  type        = {Projektarbeit T3100},
+  type        = {Studienarbeit T3\_3100},
   institution = {Duale Hochschule Baden-Württemberg Ravensburg, Campus Friedrichshafen},
-  year        = {2026},
-  note        = {TODO Vornamen und genaues Datum vom Deckblatt}
+  date        = {2026-01-09}
 }
 
 @thesis{schaal_zorko_t3200,
-  author      = {Schaal, TODO and Zorko, TODO},
-  title       = {TODO Titel vom Deckblatt},
-  type        = {Projektarbeit T3200},
+  author      = {Zorko, Maximilian and Schaal, Willi},
+  title       = {Automatisiertes Modell-Hochregallager},
+  type        = {Studienarbeit T3\_3200},
   institution = {Duale Hochschule Baden-Württemberg Ravensburg, Campus Friedrichshafen},
-  year        = {2026}
+  date        = {2026-07-05}
 }
 
 % --- Herstellerdokumentation -------------------------------------------------------------------------
@@ -169,14 +200,14 @@
   urldate      = {2026-11-23}
 }
 
+% Hinweis: Ausgabe für die Funktionsgrundlagen; für Kapitel 4 die Anleitung passend zur Bestellnummer nutzen.
 @manual{pilz_pnoz_s4_grundlagen,
   author       = {{Pilz GmbH \& Co. KG}},
   title        = {{PNOZ s4}: Operating Manual},
   number       = {21396-EN-17},
   date         = {2020-07},
   url          = {https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-17.pdf},
-  urldate      = {2026-11-23},
-  note         = {Für die Funktionsgrundlagen herangezogene Ausgabe; die zur verbauten Bestellnummer gehörende aktuelle Anleitung ist für die Umsetzung abzugleichen.}
+  urldate      = {2026-11-23}
 }
 
 @manual{ti_rs232_2002,
@@ -268,8 +299,7 @@
   title        = {{USR-TCP232-410s} User Manual},
   version      = {V1.1.1.02},
   url          = {https://www.pusr.com/uploads/20230925/cc816d60345d688cbda902742c6aeafb.pdf},
-  urldate      = {2026-11-23},
-  note         = {Herstellerbeispiel zur Funktionsweise; keine Festlegung der tatsächlich eingesetzten Geräte- oder Firmwarevariante.}
+  urldate      = {2026-12-27}
 }
 
 @online{igus_befuellung,
@@ -286,4 +316,51 @@
   url          = {https://cdn.shopify.com/s/files/1/1386/3791/files/User_Manual_USR-TCP232-410S_Quick_Start_Guide.pdf},
   urldate      = {2026-11-23},
   note         = {Werkseinstellungen (IP-Adresse, Betriebsart, Port, Baudrate, Zeichenrahmen, Anmeldung). Version und Datum im Dokument nicht angegeben.}
+}
+
+% --- Quelle für Kapitel 2 (QR-Code), ergänzt 27.12.2026 ---
+@online{keyence_qr,
+  author       = {{KEYENCE}},
+  title        = {What Is a {QR} Code? Structure, Versions and Data Capacity},
+  url          = {https://www.keyence.com/resources/types-of-2d-codes_689112002.jsp},
+  urldate      = {2026-12-27}
+}
+
+% --- Originalquellen der übernommenen Abbildungen (Kapitel 2), ergänzt 27.12.2026 ---
+% Angaben nach dem Literaturverzeichnis der Vorgänger. urldate 2025 = Zugriff durch die Vorgänger,
+% urldate 2026-12-27 = Seite bei der Übernahme erneut aufgerufen.
+@online{bild_eva_delst,
+  author       = {{DeLSt GmbH, Deutsches eLearning Studieninstitut}},
+  title        = {E-V-A-Prinzip},
+  url          = {https://www.delst.de/de/lexikon/e-v-a-prinzip/},
+  urldate      = {2026-12-27}
+}
+
+@online{bild_s7_1500_siemens,
+  author       = {{Siemens AG}},
+  title        = {{SIMATIC S7-1500} -- Kontaktseite},
+  url          = {https://www.siemens.com/de/de/produkte/automatisierung/systeme/industrie/sps/simatic-s7-1500/kontakt.html},
+  urldate      = {2025-11-04}
+}
+
+@online{bild_topologien_drivecon,
+  author       = {{DriveCon GmbH}},
+  title        = {Feldbus -- Aufgaben, Topologien, Vor- und Nachteile},
+  url          = {https://www.drivecon.de/de/lexikon/feldbus},
+  urldate      = {2026-12-27}
+}
+
+@manual{bild_iolink_system_2024,
+  author       = {{PROFIBUS Nutzerorganisation e. V.}},
+  title        = {{IO-Link} Systembeschreibung},
+  year         = {2024},
+  url          = {https://www.io-link.com},
+  urldate      = {2025-11-02}
+}
+
+@online{bild_al1100_ifm,
+  author       = {{ifm electronic gmbh}},
+  title        = {{AL1100}: IO-Link-Master mit PROFINET-Schnittstelle},
+  url          = {https://www.ifm.com/de/de/product/AL1100},
+  urldate      = {2026-12-27}
 }

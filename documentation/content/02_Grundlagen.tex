@@ -1,210 +1,369 @@
 % !TeX root = ../Projektarbeit.tex
-% Redaktioneller Stand: 23.11.2026. Eigenständig neu formulierter Entwurf.
-% Anlagenbezogene Aussagen beruhen auf dem archivierten Vorgängertext und der
-% Bestandsaufnahme in Kapitel 3. Fachliche Ergänzungen sind separat belegt.
-% Offene Projektangaben und Quellenhinweise: ../review/Grundlagen_Pruefnotizen.md
+% Redaktioneller Stand: 27.12.2026. Vereinfachte Neufassung (mit Claude erstellt, im KI-Anhang offenlegen).
+% Aufbau und Themen orientieren sich an der Vorgängerarbeit (Schaal & Zorko), der Text ist neu formuliert.
+% Abbildungen der Vorgänger: Originalquellen laut deren Literaturverzeichnis, siehe Übersicht oben in literature.bib.
+% Eigene Zeichnungen: Quelltexte liegen in images/ (scannerweg_netzwerk.tex, not_halt_kette.tex, rs232_zu_ethernet.tex).
 
 \section{Grundlagen}
 \label{sec:grundlagen}
 
-Die Weiterentwicklung des Modell-Hochregallagers betrifft sowohl den mechanischen Aufbau als auch die elektrische Ausrüstung und die Kommunikation zwischen den Geräten. Für die Neupositionierung des Sicherheitsrelais sind die Aufgaben des Sicherheitskreises von der normalen Ablaufsteuerung abzugrenzen. Die Netzwerkanbindung des QR-Code-Scanners setzt ein Verständnis der seriellen Schnittstelle, der Ethernet-Kommunikation und der Datenübertragung über einen Konverter voraus. Beim Versetzen des IO-Link-Masters stehen dessen Einbindung in die Steuerung und die Führung der bewegten Leitungen im Vordergrund. Die folgenden Abschnitte erläutern diese Zusammenhänge als Grundlage für die Bestandsaufnahme und die anschließende Umsetzung.
+Dieses Kapitel erklärt die technischen Grundlagen, die für das Verständnis der Arbeit benötigt werden. Zunächst werden der Aufbau des Modell-Hochregallagers und die Aufgabe der Steuerung beschrieben. Danach folgen die industrielle Kommunikation und IO-Link, die Sicherheitstechnik sowie die Schnittstellen, die für die Umstellung des QR-Code-Scanners wichtig sind. Dabei wird jeweils der Bezug zur vorhandenen Anlage hergestellt. Die Abbildungen dieses Kapitels wurden, sofern sie nicht als eigene Darstellung gekennzeichnet sind, aus der Vorgängerarbeit \cite{schaal_zorko_t3100} übernommen. In der Bildunterschrift ist jeweils die Originalquelle angegeben.
 
-\subsection{Aufbau und Funktionsprinzip des Modell-Hochregallagers}
+\subsection{Aufbau und Funktionsweise des Modell-Hochregallagers}
 \label{sec:grundlagen_anlage}
 
-Das Modell-Hochregallager der DHBW am Campus Friedrichshafen bildet die wesentlichen Abläufe einer automatisierten Lageranlage ab. Ein Regalbediengerät bewegt das Lagergut zwischen Übergabeposition und Regalfächern. Dazu stehen eine horizontale und eine vertikale Verfahrbewegung sowie eine pneumatisch ausgeführte Bewegung in das Regalfach zur Verfügung. Die bestehende Anlage wurde im Rahmen mehrerer Studienarbeiten erweitert. Die nachfolgende Beschreibung knüpft an die im Repository archivierte Anlagendarstellung der Vorgänger an; die konkrete Ausstattung zu Beginn dieser Arbeit wird in Abschnitt~\ref{txt:istzustandanlage} dokumentiert. \cite{vorgaenger_grundlagen_archiv}
+% Fundstelle: schaal_zorko_t3100, S.~5
+Ein Hochregallager bewahrt Waren in mehreren übereinanderliegenden Regalfächern auf. Das Ein- und Auslagern übernimmt ein Regalbediengerät, das die Fächer automatisch anfährt. Das Modell-Hochregallager der DHBW am Campus Friedrichshafen bildet eine solche Anlage in verkleinerter Form nach. Studierende können daran die Abläufe einer industriellen Lageranlage kennenlernen und praktisch erproben. Das Modell wurde in mehreren Studienarbeiten schrittweise erweitert. \cite{schaal_zorko_t3100}
 
-Die horizontale Achse positioniert das Regalbediengerät entlang der Regalfront, während die vertikale Achse die Höhe des jeweiligen Fachs anfährt. Der Druckluftzylinder übernimmt die Übergabe des Lagerguts. Beim Einlagern wird die Last in das Fach eingefahren und durch eine anschließende Absenkbewegung abgesetzt. Danach kann der Zylinder wieder zurückfahren. Für die Beschreibung der Umbauten werden im Folgenden die eindeutigen Bezeichnungen Horizontalachse, Vertikalachse und Einlagerbewegung verwendet. Damit hängt die Darstellung nicht von einer bestimmten Zuordnung der Achsen zu den Buchstaben eines Koordinatensystems ab. \cite{vorgaenger_grundlagen_archiv}
+\subsubsection{Bewegungen des Regalbediengeräts}
 
-Funktional lässt sich die Anlage in drei Bereiche gliedern. Zur Mechanik gehören Regal, Führungselemente, Antriebe und Pneumatik. Die Steuerung verarbeitet Sensorsignale und gibt Befehle an die Aktoren aus. Die Kommunikation stellt die Verbindungen zwischen SPS, Bedienoberfläche, Identifikationsgeräten und externer Anwendung her. Diese Bereiche greifen ineinander: Ein erkannter Auftrag führt erst dann zu einer Lagerbewegung, wenn die Steuerung ihn verarbeitet und die erforderlichen Betriebsbedingungen erfüllt sind.
+Das Regalbediengerät bewegt sich in drei Richtungen. Abbildung~\ref{fig:koordsysaufbau} zeigt das dazugehörige Koordinatensystem.
 
-Tabelle~\ref{tab:grundlagen_komponenten} ordnet die für die vorliegende Arbeit relevanten Komponenten ein. Die Gerätezuordnung folgt der Bestandsaufnahme in Kapitel~3. Sie beschreibt den vorhandenen Aufbau, ohne eine erfolgreiche Durchführung der geplanten Änderungen vorwegzunehmen.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.42\textwidth]{images/KoordinatensystemAufbau.png}
+  % Fundstelle: schaal_zorko_t3100, S.~5
+  \caption[Koordinatensystem des Hochregallagers]{Koordinatensystem des Hochregallagers \quelle{(Quelle: \cite{schaal_zorko_t3100})}}
+  \label{fig:koordsysaufbau}
+\end{figure}
+
+\begin{itemize}[nosep]
+  \item \textbf{Horizontalachse (y):} Ein Motor verfährt das Regalbediengerät auf einer Führungsschiene seitlich entlang des Regals.
+  \item \textbf{Vertikalachse (z):} Ein zweiter Motor bewegt die Einheit nach oben und unten. Eine Kugelumlaufspindel wandelt dabei die Drehung des Motors in eine geradlinige Hubbewegung um.
+  \item \textbf{Einlagerbewegung (x):} Ein Druckluftzylinder fährt in das Regalfach hinein und wieder heraus. Er wird über ein elektrisch angesteuertes Ventil geschaltet.
+\end{itemize}
+
+% Fundstelle: schaal_zorko_t3100, S.~5--6
+Beim Einlagern fährt das Regalbediengerät zuerst das gewünschte Fach an. Dann fährt der Zylinder mit dem Lagergut in das Fach. Die Vertikalachse senkt sich leicht ab, sodass das Lagergut auf dem Fachboden aufliegt. Anschließend fährt der Zylinder leer zurück. Im weiteren Verlauf der Arbeit werden die Bezeichnungen Horizontalachse, Vertikalachse und Einlagerbewegung verwendet. \cite{schaal_zorko_t3100}
+
+\subsubsection{Sensoren und weitere Komponenten}
+
+% Fundstelle: schaal_zorko_t3100, S.~6--7
+Damit die Steuerung den Zustand der Anlage kennt, werden verschiedene Sensoren eingesetzt. Endschalter melden, wenn eine Achse das Ende ihres Verfahrwegs erreicht hat. Das Material wird über RFID (Radio-Frequency Identification) erkannt. Dabei liest ein Lesekopf berührungslos die Daten eines kleinen Datenträgers aus, der am Lagergut befestigt ist. Ein solcher Datenträger wird als Transponder oder RFID-Tag bezeichnet. \cite{schaal_zorko_t3100}
+
+Tabelle~\ref{tab:grundlagen_komponenten} fasst die Komponenten zusammen, die für diese Arbeit wichtig sind. Der genaue Zustand der Anlage zu Projektbeginn wird in Abschnitt~\ref{txt:istzustandanlage} beschrieben.
 
 \begin{table}[htbp]
   \centering
-  \caption{Aufgaben der für die Überarbeitung relevanten Anlagenkomponenten}
+  \caption{Wichtige Komponenten der Anlage und ihre Aufgaben}
   \label{tab:grundlagen_komponenten}
   \small
-  \begin{tabular}{|p{0.30\textwidth}|p{0.61\textwidth}|}
+  \begin{tabular}{|p{0.36\textwidth}|p{0.55\textwidth}|}
     \hline
-    \textbf{Komponente} & \textbf{Aufgabe im Anlagenverbund} \\ \hline
-    Siemens S7-1500 und HMI & Ausführung der Steuerungslogik sowie Bedienung und Anzeige von Anlagenzuständen \\ \hline
-    Ethernet-Switch & Verbindung der netzwerkfähigen Teilnehmer \\ \hline
-    ifm AL1100 & Kopplung der IO-Link-Geräte an PROFINET \\ \hline
-    ifm DTI515 und OY5100 & Identifikation des Lagerguts über RFID beziehungsweise optische Erfassung im Bereich vor dem Regal \\ \hline
-    Datalogic Matrix 200 und CBX100 & Lesen von Codes sowie elektrischer Anschluss des Lesegeräts \\ \hline
-    Python-Rechner & Verarbeitung der Scannerdaten und Datenaustausch mit der SPS über Snap7 \\ \hline
-    PILZ PNOZ s4 & Auswertung des angeschlossenen Not-Halt-Kreises und Schalten der zugeordneten Freigabepfade \\ \hline
+    \raggedright \textbf{Komponente} & \raggedright \textbf{Aufgabe} \tabularnewline \hline
+    \raggedright SPS Siemens S7-1500 & \raggedright steuert die Abläufe der Anlage \tabularnewline \hline
+    \raggedright HMI (Human-Machine Interface) & \raggedright Bedienung und Anzeige des Anlagenzustands \tabularnewline \hline
+    \raggedright Switch & \raggedright verbindet die Netzwerkgeräte miteinander \tabularnewline \hline
+    \raggedright IO-Link-Master ifm AL1100 & \raggedright verbindet die IO-Link-Sensoren mit der SPS \tabularnewline \hline
+    \raggedright RFID-Lesekopf ifm DTI515 & \raggedright erkennt das Lagergut \tabularnewline \hline
+    \raggedright Lichtgitter ifm OY5100 & \raggedright erfasst Objekte im Bereich vor dem Regal \tabularnewline \hline
+    \raggedright QR-Code-Scanner Datalogic Matrix~200 mit Anschlussbox CBX100 & \raggedright liest QR-Codes für Auslageraufträge \tabularnewline \hline
+    \raggedright Rechner mit Python-Programm & \raggedright verarbeitet die gelesenen Codes und übergibt Aufträge an die SPS \tabularnewline \hline
+    \raggedright Sicherheitsrelais PILZ PNOZ~s4 & \raggedright schaltet bei Not-Halt die Antriebe ab \tabularnewline \hline
   \end{tabular}
 \end{table}
 
-\subsection{SPS und industrielle Kommunikation}
+\subsection{Speicherprogrammierbare Steuerung}
 \label{sec:grundlagen_sps}
 
-Eine speicherprogrammierbare Steuerung verknüpft die erfassten Eingangszustände mit den im Anwenderprogramm hinterlegten Abläufen und erzeugt daraus Ausgangssignale. Bei der S7-1500 werden das zyklische Programm und die Aktualisierung der zugehörigen Prozessabbilder regelmäßig ausgeführt. Zusätzlich können Ereignisse, beispielsweise Diagnose- oder Prozessalarme, die Bearbeitung weiterer Programmteile auslösen. Die Reaktionszeit einer Anlage setzt sich deshalb nicht allein aus der Laufzeit einer einzelnen Anweisung zusammen; auch Ein- und Ausgangsbaugruppen sowie die Kommunikation beeinflussen sie. \cite[Kap.~2--3]{siemens_zyklus_2014}
+\subsubsection{Aufgabe und Vorteile}
 
-Am Hochregallager ist diese Trennung für die Scanneranbindung wesentlich. Der Empfang eines Codes auf dem Rechner stellt zunächst ein Ereignis in der übergeordneten Anwendung dar. Erst die anschließende Datenübergabe an die SPS bindet den Auftrag in den Steuerungsablauf ein. Eine Änderung des Übertragungswegs zwischen Scanner und Rechner ersetzt daher nicht die Schnittstelle zwischen Anwendung und SPS.
-
-PROFINET verbindet eine Steuerung als \emph{IO-Controller} mit dezentralen Geräten als \emph{IO-Devices}. Die Projektierung beschreibt unter anderem die Geräte und die auszutauschenden Ein- und Ausgangsdaten. Für zyklische Prozessdaten nutzt PROFINET eine Echtzeitkommunikation auf Ethernet-Basis; der RT-Datenverkehr wird direkt auf der Sicherungsschicht übertragen. Er ist somit von einer gewöhnlichen TCP-Verbindung zu unterscheiden. TCP/IP-Dienste können daneben dieselbe Ethernet-Infrastruktur nutzen. \cite[Abschn.~2.1--2.6 und 3.1]{pi_profinet_2018}
-
-Im betrachteten Aufbau arbeitet der AL1100 als PROFINET-Teilnehmer, während die geplante Konverteranbindung einen TCP-Dienst für die Python-Anwendung bereitstellt. Der Anschluss beider Geräte an denselben Switch bedeutet deshalb nicht, dass sie dasselbe Anwendungsprotokoll verwenden. Ein serieller Ethernet-Konverter wird durch das Einstecken des Netzwerkkabels insbesondere nicht automatisch zu einem PROFINET-IO-Device.
-
-\subsection{IO-Link und die Anbindung der Feldgeräte}
-\label{sec:grundlagen_iolink}
-
-IO-Link ist eine in IEC~61131-9 beschriebene Kommunikationsschnittstelle für Sensoren und Aktoren. Ein Master stellt die Verbindung zur übergeordneten Steuerung her und kommuniziert an jedem IO-Link-Port mit einem einzelnen Device. Es handelt sich um Punkt-zu-Punkt-Verbindungen, nicht um einen gemeinsamen Feldbus für mehrere Teilnehmer. Die Systembeschreibung unterscheidet die Übertragungsraten COM1, COM2 und COM3 mit 4,8, 38,4 beziehungsweise 230,4\,kBaud. Die Leitungslänge zwischen Master und Device ist auf 20\,m begrenzt. \cite[Abschn.~2.1--2.3]{iolink_system_2018}
-
-Über die Schnittstelle werden verschiedene Datenarten übertragen. Zyklische Prozessdaten bilden beispielsweise einen Messwert oder einen Schaltzustand ab. Azyklische Zugriffe dienen dem Lesen und Schreiben von Geräteparametern. Ereignisdaten ergänzen diese Informationen um Diagnosemeldungen. Für die Interpretation der Werte ist die jeweilige Gerätebeschreibung maßgeblich. Die \emph{IO Device Description} (IODD) enthält unter anderem Identifikationsdaten, Parameter und Angaben zum Aufbau der Prozessdaten. Eine standardisierte Übertragung bedeutet damit nicht, dass alle Sensoren identische Daten liefern oder ohne Anpassung gegeneinander ausgetauscht werden können. \cite{ifm_iolink_technik}
-
-Der im Modell eingesetzte AL1100 besitzt vier IO-Link-Ports der Klasse~A und eine PROFINET-Schnittstelle mit 100BASE-TX. Er bildet die Schnittstelle zwischen den angeschlossenen Sensoren und dem Ethernet-basierten Automatisierungsnetz. Versorgung und Kommunikation sind dabei unterschiedliche Funktionen: Die PROFINET-Verbindung ersetzt nicht den Anschluss der Betriebsspannung. \cite{ifm_al1100_datenblatt_2024}
-
-Beim Versetzen des Masters ändern sich zunächst die räumliche Anordnung und die Leitungslängen. Die logische Zuordnung der Geräte kann erhalten bleiben, sofern insbesondere Gerätename, Projektierung, Portbelegung und Parametrierung unverändert bleiben und die neue Netzwerktopologie keine zusätzliche Anpassung erfordert. Diese Bedingungen sind nach dem Umbau zu kontrollieren. Aus der bloßen Wiederherstellung der Steckverbindungen folgt noch kein Nachweis, dass die SPS wieder gültige Prozessdaten erhält.
-
-\subsection{Sicherheitsfunktionen und Sicherheitsrelais}
-\label{sec:grundlagen_sicherheit}
-
-\subsubsection{Betriebsfunktion und Sicherheitsfunktion}
-
-Die Ablaufsteuerung sorgt dafür, dass die Anlage die vorgesehenen Lagerprozesse ausführt. Eine Sicherheitsfunktion verfolgt dagegen das Ziel, bei einem festgelegten Ereignis einen sicheren Zustand herzustellen oder aufrechtzuerhalten. Ihre Betrachtung umfasst die gesamte Wirkungskette von der Signalerfassung über die Auswertung bis zu den abschaltenden Elementen. Die Bewertung einer einzelnen Komponente reicht zur Beurteilung dieser Kette nicht aus. \cite[Kap.~6--7]{ifa_report_2025}
-
-Für das Modell ist diese Unterscheidung insbesondere beim Lichtgitter relevant. ifm führt das OY5100 als \emph{messendes Lichtgitter} zur Objekterfassung. Seine Messwerte können in einer Anwendung ausgewertet werden; aus einer daraufhin ausgelösten Abschaltung allein lässt sich jedoch keine nachgewiesene Eignung der gesamten Einrichtung zum Personenschutz ableiten. Die optische Erfassung und der über das PNOZ s4 geführte Not-Halt-Kreis sind daher getrennt zu beschreiben. \cite{ifm_oy5100}
-
-\subsubsection{Not-Halt und Wiederanlauf}
-
-Ein Not-Halt soll gefahrbringende Bewegungen oder Prozesse im Notfall stillsetzen. Ein Not-Aus zielt hingegen auf die Beseitigung elektrischer Gefährdungen durch das Abschalten der betreffenden Stromversorgung. Beide sind ergänzende Maßnahmen und ersetzen keine anderen erforderlichen Schutzeinrichtungen. Welche Art des Stillsetzens geeignet ist, ergibt sich aus der Risikobeurteilung. \cite{bghm_nothalt}
-
-Für die Beurteilung des Hochregallagers müssen das Abschalten, das Entriegeln des Not-Halt-Tasters und der erneute Start des Lagerprozesses als unterschiedliche Vorgänge betrachtet werden. Gerade bei einer vertikalen Achse oder einer pneumatischen Bewegung ist außerdem zu untersuchen, welches Verhalten nach dem Wegfall der Antriebsenergie tatsächlich eintritt. Die Prüfung muss deshalb das Verhalten der betroffenen Bewegung erfassen und darf sich nicht auf eine Anzeige am Relais beschränken.
-
-\subsubsection{Funktionsprinzip des PNOZ s4}
-
-Das PNOZ s4 verfügt über eine intern redundante Schaltung mit Selbstüberwachung und zwangsgeführte Relaisausgänge. Je nach Beschaltung und eingestellter Betriebsart unterstützt es ein- oder zweikanalige Eingangskreise sowie unterschiedliche Startarten. Bei automatischem Start kann das Schließen des Eingangskreises bereits zur Freigabe führen; bei überwachtem Start wird zusätzlich ein definierter Ablauf am Starteingang ausgewertet. Die Betriebsart ist deshalb anhand von Beschaltung und Geräteeinstellung gemeinsam zu bestimmen. \cite[Abschn.~Unit features, Safety features und Function description]{pilz_pnoz_s4_grundlagen}
-
-Die Ausgänge 13/14, 23/24 und 33/34 sind Sicherheitskontakte. Der Hilfskontakt 41/42 und der Halbleiterausgang Y32 dienen dagegen nicht als Sicherheitsausgänge. Pilz weist für einen automatischen Start ausdrücklich auf Maßnahmen gegen unerwarteten Wiederanlauf hin. Außerdem sind die Vorgaben zu Montage, Last und Absicherung einzuhalten. Die Anleitung nennt eine 35-mm-Hutschiene und einen Schaltschrank mit mindestens IP54. \cite[Abschn.~Installation, Wiring und Connection]{pilz_pnoz_s4_grundlagen}
-
-Diese Angaben bilden die Grundlage für die Prüfung der vorhandenen Installation. Das Umsetzen des Relais verbessert seine räumliche Anordnung, belegt für sich genommen jedoch weder die korrekte Ausführung der gesamten Sicherheitsfunktion noch die Erfüllung sämtlicher Einbauanforderungen.
-
-\subsubsection{Einordnung des Performance Levels}
-
-Die DIN EN ISO~13849-1 unterscheidet die Performance Level (PL) a bis e. Der erforderliche Performance Level $PL_r$ ergibt sich aus der Risikobeurteilung für die jeweilige Sicherheitsfunktion. Für den erreichten PL sind unter anderem die Struktur der Schaltung, die Zuverlässigkeit der Bauteile, der Diagnosedeckungsgrad und Maßnahmen gegen Ausfälle gemeinsamer Ursache relevant. Die Kategorien B, 1, 2, 3 und 4 beschreiben Anforderungen an die Struktur und das Fehlerverhalten; sie sind nicht mit einem PL gleichzusetzen. Eine zweikanalige Verdrahtung allein belegt daher noch keinen bestimmten Performance Level. \cite[Kap.~5, 7 und 8]{ifa_report_2025}
-
-In dieser Arbeit dienen die Begriffe der sachlichen Einordnung der vorhandenen Schaltung. Eine Feststellung des erreichten PL der Gesamtanlage würde eine weitergehende Bewertung und Validierung voraussetzen. Ein Funktionstest nach dem Versetzen des Relais dokumentiert dagegen zunächst nur das beobachtete Verhalten unter den geprüften Bedingungen.
-
-\subsection{Serielle Kommunikation über RS232}
-\label{sec:grundlagen_rs232}
-
-\subsubsection{Elektrische Schnittstelle und Signalführung}
-
-RS232 beschreibt eine serielle Schnittstelle zwischen zwei Geräten. Die Daten werden als Folge einzelner Bits übertragen. Die Signale beziehen sich auf ein gemeinsames Bezugspotenzial; die Schnittstelle arbeitet damit unsymmetrisch. Bei den Datenleitungen entspricht eine negative Spannung der logischen Eins und eine positive Spannung der logischen Null. Der Bereich zwischen $-3$ und $+3$\,V ist am Empfänger kein eindeutig gültiger Datenpegel. RS232 ist deshalb elektrisch nicht mit einem unmittelbar herausgeführten TTL- oder CMOS-UART-Anschluss gleichzusetzen. \cite[Abschn.~General Information]{ti_rs232_2002}
-
-Für eine bidirektionale Verbindung ohne Hardware-Flusssteuerung werden die Sendeleitung TX, die Empfangsleitung RX und die Signalmasse benötigt. Der Ausgang eines Geräts muss mit dem Eingang der Gegenstelle verbunden werden. Welche Pins dazu zu verbinden sind, hängt von der tatsächlichen Schnittstellenbelegung ab. Die Unterscheidung zwischen Datenendeinrichtung (DTE) und Datenübertragungseinrichtung (DCE) erklärt, weshalb nicht für jede Gerätekombination dieselbe Kabelbelegung geeignet ist. \cite{adi_rs232_2001}
-
-Die mögliche Leitungslänge hängt unter anderem von Leitungskapazität, Übertragungsrate und den eingesetzten Treibern ab. Eine pauschale Längenangabe ist deshalb keine ausreichende Auslegungsgrundlage. Texas Instruments erläutert die kapazitive Belastung als maßgebliche Randbedingung der Schnittstelle. Für den Umbau ist folglich die konkrete Verbindung zwischen Scanner-Anschlussbox und Konverter anhand der Geräte- und Leitungsdaten zu beurteilen. \cite{ti_rs232_2002}
-
-\subsubsection{Zeichenrahmen und Übertragungsparameter}
-
-Bei der hier betrachteten asynchronen Übertragung wird keine separate Taktleitung mitgeführt. Ein UART erzeugt beziehungsweise erkennt den Zeichenrahmen aus Startbit, Datenbits, gegebenenfalls Paritätsbit und Stoppbit. Beide Teilnehmer müssen dieselbe Baudrate und zueinander passende Rahmeneinstellungen verwenden. Die Schreibweise \emph{8N1} bezeichnet acht Datenbits, keine Parität und ein Stoppbit. Bei der binären Übertragung über diese Schnittstelle entspricht ein Symbol einem Bit; die Baudrate entspricht hier somit der übertragenen Bitrate. \cite{adi_rs232_2001}
-
-Aus dem Rahmenaufbau lässt sich die theoretische Nutzdatenrate ableiten. Bei 8N1 sind für ein Datenbyte einschließlich Start- und Stoppbit zehn übertragene Bits erforderlich. Für eine beispielhafte Baudrate von 19\,200\,Bd ergibt sich ohne Pausen:
-\begin{equation}
-  t_{\mathrm{Zeichen}} = \frac{10}{19\,200\,\mathrm{s}^{-1}}
-  \approx 0{,}521\,\mathrm{ms},
-  \qquad
-  R_{\mathrm{Nutz}} = \frac{19\,200}{10}
-  = 1\,920\,\mathrm{Byte/s}.
-  \label{eq:rs232_nutzdaten}
-\end{equation}
-Die Berechnung berücksichtigt weder die Zeit zur optischen Codeerkennung noch Verarbeitungspausen oder zusätzliche Zeichen des Scannerprotokolls. Sie zeigt jedoch, dass eine schnelle Ethernet-Verbindung die serielle Übertragung auf der Scannerseite nicht beschleunigt.
-
-\subsubsection{Anschlussbox und Nachrichtenformat}
-
-Die CBX100 ist eine Anschlussbox für Datalogic-Lesegeräte. Sie führt unter anderem Versorgung und Schnittstellensignale auf Anschlussklemmen. Dabei ist die Hauptschnittstelle vom zusätzlichen seriellen Anschluss zu unterscheiden: Der interne neunpolige D-Sub-Anschluss stellt die RS232-Hilfsschnittstelle des Lesegeräts bereit. Datalogic beschreibt ihn für Konfiguration und Datenbeobachtung. Die Bezeichnung CBX100 allein legt somit noch nicht fest, welcher Kommunikationsweg genutzt wird. Für die Übertragung auf einen Konverter müssen der bisherige Anschluss und die Scannerkonfiguration bekannt sein. \cite{datalogic_cbx100_grundlagen}
-
-Ein empfangenes Byte ist außerdem noch keine vollständige Scannermeldung. Auf Anwendungsebene wird festgelegt, welche Zeichen zu einem Datensatz gehören. Dazu können eine feste Länge oder Abschlusszeichen wie Carriage Return (CR) und Line Feed (LF) dienen. \cite{python_socket_howto} Diese Festlegung ist von Baudrate und Zeichenrahmen zu unterscheiden. Für die spätere Anpassung der Anwendung sind deshalb sowohl die seriellen Parameter als auch Startbefehle, Nutzdatenformat und Abschlusszeichen zu dokumentieren. Ein reines Zeitlimit ersetzt diese Protokollbeschreibung nicht.
-
-\subsection{Ethernet, Switch und TCP/IP}
-\label{sec:grundlagen_ethernet}
-
-\subsubsection{Aufgabenteilung der Kommunikationsschichten}
-
-Bei der Bezeichnung \emph{RS232-Ethernet-Konverter} werden zwei unterschiedliche Schnittstellen zusammengefasst. Ethernet übernimmt den lokalen Transport von Rahmen, während IP die logische Adressierung und TCP die Verbindung zwischen Anwendungen ermöglicht. Erst das darüberliegende Anwendungsprotokoll bestimmt die Bedeutung der übertragenen Zeichen. Die Schichten erfüllen damit verschiedene Aufgaben. \cite[Abschn.~1.1.3]{rfc1122}
-
-Tabelle~\ref{tab:grundlagen_schichten} ordnet die für die Scanneranbindung relevanten Begriffe ein. Die Zuordnung beschreibt den vorgesehenen TCP-Kommunikationsweg und ist nicht als Beschreibung sämtlicher im Anlagennetz verwendeten Protokolle zu verstehen.
+Eine speicherprogrammierbare Steuerung (SPS, Programmable Logic Controller) steuert Maschinen und Anlagen mithilfe eines Programms. Sie liest die Signale der Sensoren ein, verarbeitet sie und schaltet danach zum Beispiel Motoren oder Ventile. Früher wurden solche Abläufe überwiegend mit einer verbindungsprogrammierten Steuerung (VPS) umgesetzt. Bei dieser ergibt sich die Funktion aus der festen Verdrahtung von Relais und Schützen. Soll sich der Ablauf ändern, muss umverdrahtet werden. Bei einer SPS genügt dafür häufig eine Änderung des Programms. Tabelle~\ref{tab:grundlagen_sps_vps} stellt beide Arten gegenüber.
 
 \begin{table}[htbp]
   \centering
-  \caption{Aufgabenteilung bei der vorgesehenen Scannerkommunikation; eigene Zusammenstellung nach \cite{rfc1122,rfc9293,cisco_switching}}
-  \label{tab:grundlagen_schichten}
+  % Fundstelle: schaal_zorko_t3100, S.~8
+  \caption{Vergleich von SPS und VPS, eigene Darstellung nach \cite{schaal_zorko_t3100}}
+  \label{tab:grundlagen_sps_vps}
   \small
-  \begin{tabular}{|p{0.23\textwidth}|p{0.32\textwidth}|p{0.32\textwidth}|}
+  \begin{tabular}{|p{0.21\textwidth}|p{0.33\textwidth}|p{0.33\textwidth}|}
     \hline
-    \textbf{Ebene} & \textbf{Aufgabe} & \textbf{Projektbezug} \\ \hline
-    Anwendung & Bedeutung und Abgrenzung der Daten & Scannerbefehle und gelesene Codes \\ \hline
-    Transport: TCP & Geordneter Bytestrom zwischen Endpunkten & Verbindung der Python-Anwendung zum Konverterdienst \\ \hline
-    Netzwerk: IPv4 & Logische Adressierung & IP-Adressen und Subnetzmaske \\ \hline
-    Lokale Übertragung: Ethernet & Übertragung und Weiterleitung von Rahmen & Netzwerkschnittstellen, Leitungen und Switch \\ \hline
+    \raggedright \textbf{Kriterium} & \raggedright \textbf{SPS} & \raggedright \textbf{VPS} \tabularnewline \hline
+    \raggedright Funktion festgelegt durch & \raggedright Programm im Speicher & \raggedright Verdrahtung der Bauteile \tabularnewline \hline
+    \raggedright Änderung des Ablaufs & \raggedright meist durch Anpassen des Programms & \raggedright durch Umverdrahten \tabularnewline \hline
+    \raggedright Fehlersuche & \raggedright Diagnose über die Software möglich & \raggedright Prüfen von Verdrahtung und Bauteilen \tabularnewline \hline
+    \raggedright Platzbedarf & \raggedright auch bei vielen Funktionen gering & \raggedright steigt mit der Anzahl der Bauteile \tabularnewline \hline
+    \raggedright Geeignet für & \raggedright umfangreiche und vernetzte Abläufe & \raggedright kleine, gleichbleibende Aufgaben \tabularnewline \hline
   \end{tabular}
 \end{table}
 
-\subsubsection{Funktion des Switches}
+\subsubsection{EVA-Prinzip}
 
-Ein Ethernet-Switch verbindet mehrere Netzwerksegmente beziehungsweise Endgeräte. Er lernt aus der Quell-MAC-Adresse eines empfangenen Rahmens, über welchen Anschluss ein Teilnehmer erreichbar ist. Ist die Zieladresse bekannt, kann er den Rahmen gezielt weiterleiten. Bei einer unbekannten Unicast-Zieladresse verteilt er ihn innerhalb desselben VLANs auf die übrigen zugehörigen Ports. Im Vollduplexbetrieb können die beiden Endpunkte einer Verbindung gleichzeitig senden und empfangen. \cite[Abschn.~Understanding Layer 2 Ethernet Switching]{cisco_switching}
+Die Arbeitsweise einer SPS lässt sich mit dem EVA-Prinzip beschreiben. Die Abkürzung steht für Eingabe, Verarbeitung und Ausgabe. Abbildung~\ref{fig:eva} zeigt dieses Prinzip in seiner allgemeinen Form für Rechnersysteme.
 
-Der Switch übernimmt dabei weder die Interpretation der Scannerdaten noch deren Umwandlung in SPS-Aufträge. Seine Aufgabe besteht in der lokalen Verbindung der Ethernet-Teilnehmer. Ein Switch-Anschluss und ein TCP-Port sind außerdem unterschiedliche Begriffe: Ersterer bezeichnet hier eine physische Netzwerkschnittstelle, Letzterer einen logischen Endpunkt eines Transportprotokolls. Für die Fehlersuche sind daher die Kabelverbindung und die Erreichbarkeit des gewünschten Dienstes getrennt zu prüfen.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\textwidth]{images/EVAPrinzip.png}
+  \caption[EVA-Prinzip]{EVA-Prinzip \quelle{(Quelle: \cite{bild_eva_delst})}}
+  \label{fig:eva}
+\end{figure}
+
+% Fundstelle: siemens_zyklus_2014, Kap.~2--3
+Auf das Hochregallager übertragen bedeutet dies: Ein Endschalter liefert ein Signal an die SPS (Eingabe). Das Programm wertet das Signal aus und entscheidet, was als Nächstes geschehen soll (Verarbeitung). Danach wird zum Beispiel der Motor abgeschaltet (Ausgabe). Die SPS wiederholt diesen Vorgang fortlaufend. Ein Durchlauf wird als Zyklus bezeichnet. Wie schnell die Anlage auf ein Signal reagiert, hängt unter anderem von der Dauer eines solchen Zyklus ab. \cite{siemens_zyklus_2014}
+
+\subsubsection{SIMATIC S7-1500 und TIA Portal}
+
+Im Modell wird eine Steuerung der Baureihe SIMATIC S7-1500 von Siemens eingesetzt. Sie besteht aus einer Zentralbaugruppe (Central Processing Unit, CPU) und weiteren Baugruppen, zum Beispiel für Ein- und Ausgangssignale. Die Baugruppen werden nebeneinander auf einer Schiene montiert. Abbildung~\ref{fig:s7_1500} zeigt ein Beispiel.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.52\textwidth]{images/S7-1500.png}
+  \caption[Beispiel einer SIMATIC S7-1500]{Beispiel einer SIMATIC S7-1500 \quelle{(Quelle: \cite{bild_s7_1500_siemens})}}
+  \label{fig:s7_1500}
+\end{figure}
+
+% Fundstelle: schaal_zorko_t3100, S.~9--11
+Programmiert wird die Steuerung mit dem TIA Portal (Totally Integrated Automation Portal). In dieser Software werden die SPS, das HMI und das Netzwerk gemeinsam eingerichtet. Für das Programm stehen grafische Sprachen wie der Funktionsplan (FUP) und textbasierte Sprachen wie SCL (Structured Control Language) zur Verfügung. SCL ist die Siemens-Variante der genormten Sprache Structured Text. \cite{schaal_zorko_t3100}
+
+Ein SPS-Programm wird in Bausteine aufgeteilt, damit es übersichtlich bleibt. In dieser Arbeit kommen folgende Arten vor:
+
+\begin{itemize}[nosep]
+  \item \textbf{Organisationsbaustein (OB):} Er wird vom Betriebssystem der SPS aufgerufen und enthält zum Beispiel das Hauptprogramm.
+  \item \textbf{Funktion (FC):} Sie berechnet aus Eingangswerten ein Ergebnis und speichert keine eigenen Werte bis zum nächsten Aufruf.
+  \item \textbf{Funktionsbaustein (FB):} Er kann sich Werte über mehrere Zyklen hinweg merken und eignet sich deshalb für Schrittketten.
+  \item \textbf{Datenbaustein (DB):} Er enthält kein Programm, sondern speichert Daten, zum Beispiel einen Auslagerauftrag.
+\end{itemize}
+
+\subsection{Industrielle Kommunikation}
+\label{sec:grundlagen_bus}
+
+\subsubsection{Netzwerktechnik}
+
+% Fundstelle: schaal_zorko_t3100, S.~15
+In einer automatisierten Anlage müssen die Geräte Daten untereinander austauschen. Bei einer klassischen Verdrahtung erhält jedes Signal eine eigene Leitung zur Steuerung. Bei vielen Sensoren und Aktoren entstehen dadurch lange und unübersichtliche Kabelbäume. Bussysteme und Netzwerke verringern diesen Aufwand, weil mehrere Teilnehmer ihre Daten über gemeinsame Verbindungen übertragen. \cite{schaal_zorko_t3100}
+
+Die Anordnung der Teilnehmer und Verbindungen wird als Topologie bezeichnet. Abbildung~\ref{fig:bustopologien} zeigt vier gängige Formen. Bei der Bustopologie sind alle Teilnehmer an eine gemeinsame Leitung angeschlossen. Bei der Ringtopologie bilden die Verbindungen einen geschlossenen Kreis. Bei der Sterntopologie führt von jedem Teilnehmer eine eigene Leitung zu einem zentralen Verteiler. Die Baumtopologie entsteht, wenn mehrere Sterne miteinander verbunden werden.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/BusTopologien.png}
+  \caption[Gängige Topologien]{Gängige Topologien \quelle{(Quelle: \cite{bild_topologien_drivecon})}}
+  \label{fig:bustopologien}
+\end{figure}
+
+Im Hochregallager sind SPS, HMI und IO-Link-Master über einen Switch verbunden. Der Switch ist der zentrale Verteiler, es handelt sich somit um eine Sterntopologie.
+
+\subsubsection{PROFINET, PROFIBUS und IO-Link im Vergleich}
+
+In der Automatisierungstechnik werden je nach Aufgabe unterschiedliche Systeme verwendet. PROFIBUS ist ein klassischer Feldbus mit einer eigenen Busleitung. PROFINET nutzt dagegen Ethernet, also dieselbe Grundtechnik wie ein übliches Computernetzwerk. IO-Link verbindet einzelne Sensoren und Aktoren mit einem Master und ist deshalb kein Bussystem im eigentlichen Sinn. Tabelle~\ref{tab:grundlagen_bussysteme} zeigt die wichtigsten Unterschiede.
+
+\begin{table}[htbp]
+  \centering
+  % Fundstelle: schaal_zorko_t3100, S.~16
+  \caption{Vergleich von IO-Link, PROFINET und PROFIBUS, eigene Darstellung nach \cite{schaal_zorko_t3100} und \cite{iolink_system_2018,pi_profinet_2018}}
+  \label{tab:grundlagen_bussysteme}
+  \small
+  \begin{tabular}{|p{0.19\textwidth}|p{0.23\textwidth}|p{0.24\textwidth}|p{0.2\textwidth}|}
+    \hline
+    \raggedright \textbf{Kriterium} & \raggedright \textbf{IO-Link} & \raggedright \textbf{PROFINET} & \raggedright \textbf{PROFIBUS} \tabularnewline \hline
+    \raggedright Prinzip & \raggedright Punkt-zu-Punkt-Verbindung & \raggedright Ethernet-basiertes Netzwerk & \raggedright Feldbus \tabularnewline \hline
+    \raggedright Aufbau & \raggedright je Gerät eine Leitung zum Master & \raggedright Linie, Stern, Ring oder Baum & \raggedright meist Linie \tabularnewline \hline
+    \raggedright Übertragungsrate & \raggedright 4,8, 38,4 oder 230,4\,kBaud & \raggedright typisch 100\,Mbit/s & \raggedright bis 12\,Mbit/s \tabularnewline \hline
+    \raggedright Typischer Einsatz & \raggedright einzelne Sensoren und Aktoren & \raggedright Vernetzung von Steuerungen und Geräten & \raggedright Anbindung von Feldgeräten \tabularnewline \hline
+  \end{tabular}
+\end{table}
+
+% Fundstelle: pi_profinet_2018, Abschn.~2.1--2.6 und 3.1
+Bei PROFINET wird die Steuerung als IO-Controller bezeichnet, die angeschlossenen Geräte sind die IO-Devices. Im Modell ist die SPS der IO-Controller und der IO-Link-Master ein IO-Device. Die beiden tauschen ihre Prozessdaten regelmäßig in kurzen Zeitabständen aus. Diese Echtzeitdaten werden nicht über TCP/IP übertragen. TCP/IP-Dienste können jedoch gleichzeitig dieselben Netzwerkleitungen nutzen. Deshalb kann später auch die Verbindung zum QR-Code-Scanner über den vorhandenen Switch laufen. \cite{pi_profinet_2018}
+
+\subsection{IO-Link}
+\label{sec:grundlagen_iolink}
+
+\subsubsection{Aufbau eines IO-Link-Systems}
+
+% Fundstelle: iolink_system_2018, Abschn.~2.1--2.3
+IO-Link ist eine genormte Schnittstelle, mit der Sensoren und Aktoren an eine Steuerung angebunden werden. Sie ist in der Norm IEC~61131-9 beschrieben. Ein IO-Link-System besteht aus folgenden Teilen: \cite{iolink_system_2018}
+
+\begin{itemize}[nosep]
+  \item \textbf{IO-Link-Master:} Er verbindet die IO-Link-Geräte mit der übergeordneten Steuerung.
+  \item \textbf{IO-Link-Devices:} Das sind die angeschlossenen Geräte, zum Beispiel Sensoren, RFID-Leseköpfe oder Ventile.
+  \item \textbf{Leitungen:} An jeden Anschluss (Port) des Masters wird genau ein Device angeschlossen. Die Leitung darf höchstens 20\,m lang sein.
+\end{itemize}
+
+Abbildung~\ref{fig:iolink_architektur} zeigt, wie IO-Link in eine Anlage eingebunden ist. Der Master ist nach oben über Ethernet oder einen Feldbus mit der Steuerung verbunden. Nach unten führt von jedem Port eine eigene Leitung zu einem Gerät.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.55\textwidth]{images/IOLinkArchitektur.png}
+  \caption[Aufbau einer Anlage mit IO-Link]{Aufbau einer Anlage mit IO-Link \quelle{(Quelle: \cite{bild_iolink_system_2024})}}
+  \label{fig:iolink_architektur}
+\end{figure}
+
+\subsubsection{Anschluss und Datenübertragung}
+
+% Fundstelle: iolink_system_2018, Abschn.~2.1--2.3
+Für IO-Link genügen in der Grundausführung drei Adern. Zwei davon versorgen das Gerät mit Spannung (L+ und L$-$). Über die dritte Ader (C/Q) werden die Daten übertragen. Abbildung~\ref{fig:iolink_anschluss} zeigt die Belegung des Steckers. Der Datenanschluss kann alternativ als einfacher Schaltausgang arbeiten. Dieser Betrieb wird als SIO-Modus (Standard Input Output) bezeichnet. \cite{iolink_system_2018}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.55\textwidth]{images/IOLinkAnschluss.png}
+  \caption[Anschlussbelegung bei IO-Link]{Anschlussbelegung bei IO-Link \quelle{(Quelle: \cite{bild_iolink_system_2024})}}
+  \label{fig:iolink_anschluss}
+\end{figure}
+
+Der Datenaustausch funktioniert in beide Richtungen. Der Master kann also Messwerte empfangen und auch Einstellungen an ein Gerät senden. Dabei werden drei Arten von Daten unterschieden: \cite{ifm_iolink_technik}
+
+\begin{itemize}[nosep]
+  \item \textbf{Prozessdaten} werden regelmäßig übertragen, zum Beispiel ein Messwert oder ein Schaltzustand.
+  \item \textbf{Gerätedaten} werden nur bei Bedarf gelesen oder geschrieben, zum Beispiel die Einstellungen eines Sensors.
+  \item \textbf{Ereignisse} melden besondere Zustände, zum Beispiel einen Fehler am Gerät.
+\end{itemize}
+
+Zu jedem Gerät gibt es eine Beschreibungsdatei, die IODD (IO Device Description). Sie gibt an, welche Einstellungen das Gerät besitzt und wie seine Prozessdaten aufgebaut sind. \cite{ifm_iolink_technik}
+
+\subsubsection{IO-Link im Hochregallager}
+
+Im Modell wird der IO-Link-Master AL1100 von ifm verwendet (vgl. Abbildung~\ref{fig:iolinkmaster}). Er besitzt vier IO-Link-Ports, zwei Netzwerkanschlüsse für PROFINET und einen Anschluss für die Spannungsversorgung. \cite{ifm_al1100_datenblatt_2024} An Port~1 ist der RFID-Lesekopf angeschlossen, an Port~2 das Lichtgitter.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.15\textwidth]{images/IOLinkMaster.png}
+  \caption[IO-Link-Master von ifm]{IO-Link-Master von ifm mit zwei Netzwerkanschlüssen (oben), Spannungsversorgung (Mitte) und vier IO-Link-Ports (unten) \quelle{(Quelle: \cite{bild_al1100_ifm})}}
+  \label{fig:iolinkmaster}
+\end{figure}
+
+Bisher ist der Master auf der bewegten Einheit montiert, sodass alle seine Leitungen durch die Schleppkette laufen. Er soll deshalb an eine feste Stelle versetzt werden. Dabei ist vor allem wichtig, dass die Geräte danach wieder an denselben Ports angeschlossen werden und der PROFINET-Gerätename gleich bleibt. Dann kann die SPS die Geräte grundsätzlich ohne Änderung des Programms wieder ansprechen. Die Umsetzung wird in Kapitel~6 beschrieben.
+
+\subsection{Sicherheitstechnik}
+\label{sec:grundlagen_sicherheit}
+
+\subsubsection{Funktionale Sicherheit}
+
+Von automatisierten Anlagen können Gefahren ausgehen, zum Beispiel durch bewegte Achsen. Schutzmaßnahmen sollen dieses Risiko so weit wie möglich verringern. Hängt der Schutz davon ab, dass eine Steuerung richtig arbeitet, wird von funktionaler Sicherheit gesprochen. Ein Beispiel ist das sichere Abschalten eines Motors, wenn ein Not-Halt-Taster betätigt wird.
+
+% Fundstelle: ifa_report_2025, Kap.~5--8
+Am Anfang steht immer eine Risikobeurteilung. Mit ihr wird ermittelt, welche Gefahren bestehen und wie zuverlässig eine Schutzfunktion sein muss. Eine wichtige Norm dafür ist die DIN EN ISO~13849-1. Sie teilt die Zuverlässigkeit einer Sicherheitsfunktion in fünf Stufen ein, die Performance Level (PL) a bis e. Dabei stellt PL~a die niedrigsten und PL~e die höchsten Anforderungen. Bewertet wird immer die gesamte Kette, also die Erfassung des Signals, die Auswertung und das Abschalten. Ein einzelnes gutes Bauteil reicht deshalb nicht aus, um einen bestimmten Performance Level zu erreichen. \cite{ifa_report_2025}
+
+In dieser Arbeit wird das vorhandene Sicherheitsrelais versetzt. Der Performance Level der Anlage wird dabei nicht neu bestimmt.
+
+\subsubsection{Not-Halt und Not-Aus}
+
+Die Begriffe Not-Halt und Not-Aus werden oft verwechselt, haben aber unterschiedliche Aufgaben: \cite{bghm_nothalt}
+
+\begin{itemize}[nosep]
+  \item \textbf{Not-Halt (Emergency Stop):} Eine gefährliche Bewegung wird im Notfall angehalten.
+  \item \textbf{Not-Aus (Emergency Switching Off):} Die elektrische Energie wird im Notfall abgeschaltet, um vor Gefahren durch Strom zu schützen.
+\end{itemize}
+
+Beide Funktionen ergänzen andere Schutzmaßnahmen, ersetzen sie aber nicht. Am Hochregallager ist ein Not-Halt vorhanden. Er soll die Bewegungen der Achsen und des Zylinders stoppen.
+
+\subsubsection{Aufgabe eines Sicherheitsrelais}
+
+% Fundstelle: pilz_pnoz_s4_grundlagen, Abschn.~Unit features, Safety features und Function description
+Ein Sicherheitsrelais überwacht zum Beispiel einen Not-Halt-Taster und schaltet bei dessen Betätigung die angeschlossenen Antriebe ab. Im Unterschied zu einem einfachen Relais ist es so aufgebaut, dass bestimmte Fehler erkannt werden. Am Hochregallager wird das PNOZ~s4 von PILZ eingesetzt. Seine wichtigsten Merkmale sind: \cite{pilz_pnoz_s4_grundlagen}
+
+\begin{itemize}[nosep]
+  \item \textbf{Redundanz:} Die Schaltung im Inneren ist doppelt ausgeführt und überwacht sich selbst.
+  \item \textbf{Zwangsgeführte Kontakte:} Die Kontakte sind mechanisch miteinander verbunden. Dadurch lässt sich erkennen, wenn ein Kontakt nicht mehr öffnet.
+  \item \textbf{Zweikanaliger Anschluss:} Der Not-Halt-Taster kann über zwei getrennte Stromkreise angeschlossen werden. Fällt ein Kanal aus, kann der andere weiterhin abschalten.
+\end{itemize}
+
+Abbildung~\ref{fig:not_halt_kette} zeigt vereinfacht, wie der Not-Halt am Hochregallager wirkt. Im normalen Betrieb schaltet die SPS die Motoren über Koppelrelais ein und aus. Die Kontakte des Sicherheitsrelais liegen zusätzlich in den Leitungen zu den Motoren. Wird der Not-Halt-Taster betätigt, öffnen diese Kontakte und unterbrechen die Leitungen unabhängig vom SPS-Programm. Auch das Druckluftventil wird dann nicht mehr mit Spannung versorgt.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{images/not_halt_kette.pdf}
+  \caption[Wirkungsweise des Not-Halts]{Wirkungsweise des Not-Halts am Hochregallager, vereinfachtes Prinzip \quelle{\mbox{(eigene Darstellung)}}}
+  \label{fig:not_halt_kette}
+\end{figure}
+
+% Fundstelle: pilz_pnoz_s4_grundlagen, Abschn.~Installation, Wiring und Connection
+Nach einem Not-Halt darf die Anlage nicht unerwartet wieder anlaufen. Beim PNOZ~s4 hängt das Verhalten von der gewählten Startart ab. Bei automatischem Start gibt das Relais die Kontakte wieder frei, sobald der Not-Halt-Taster entriegelt ist. PILZ weist deshalb darauf hin, dass ein unerwarteter Wiederanlauf dann durch andere Maßnahmen verhindert werden muss. Für den Einbau schreibt die Anleitung außerdem eine 35-mm-Hutschiene und einen Schaltschrank mit mindestens Schutzart IP54 vor. \cite{pilz_pnoz_s4_grundlagen} Diese Vorgaben werden in Kapitel~4 mit dem Aufbau an der Anlage verglichen.
+
+\subsection{QR-Code-Scanner und serielle Schnittstelle RS232}
+\label{sec:grundlagen_rs232}
+
+\subsubsection{QR-Code und Scanner}
+
+Ein QR-Code (Quick Response Code) speichert Daten in einem quadratischen Muster aus hellen und dunklen Feldern. Im Unterschied zu einem einfachen Strichcode werden die Daten in zwei Richtungen abgelegt. Eine eingebaute Fehlerkorrektur sorgt dafür, dass der Code auch bei leichter Beschädigung noch lesbar sein kann. \cite{keyence_qr} Der Scanner nimmt ein Bild des Codes auf, wertet es aus und gibt den Inhalt als Zeichenfolge weiter. Im Modell enthält der Code zum Beispiel den Namen eines Materials.
+
+Verwendet wird der Scanner Matrix~200 von Datalogic. Er ist mit der Anschlussbox CBX100 verbunden, in der die Leitungen für Versorgung und Datenübertragung auf Klemmen geführt sind. \cite{datalogic_cbx100_grundlagen} Seine Daten gibt der Scanner über die Schnittstelle RS232 aus.
+
+\subsubsection{Funktionsweise von RS232}
+
+RS232 ist eine serielle Schnittstelle, die genau zwei Geräte miteinander verbindet. Seriell bedeutet, dass die einzelnen Bits nacheinander über eine Leitung gesendet werden. Für eine einfache Verbindung in beide Richtungen werden drei Leitungen benötigt: \cite{adi_rs232_2001}
+
+\begin{itemize}[nosep]
+  \item \textbf{TX (Transmit):} Sendeleitung
+  \item \textbf{RX (Receive):} Empfangsleitung
+  \item \textbf{GND (Ground):} gemeinsames Bezugspotenzial
+\end{itemize}
+
+Die Sendeleitung des einen Geräts muss mit der Empfangsleitung des anderen Geräts verbunden werden. Die Zustände 0 und 1 werden durch eine positive und eine negative Spannung dargestellt. \cite{ti_rs232_2002}
+
+Zwischen den Geräten wird kein gemeinsamer Takt übertragen. Deshalb müssen beide Seiten vorher auf dieselben Werte eingestellt werden. Tabelle~\ref{tab:grundlagen_rs232} erklärt diese Einstellungen und nennt die Werte, die für den Scanner verwendet werden (vgl. Abschnitt~\ref{sec:qr_konfig}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Einstellungen einer RS232-Verbindung}
+  \label{tab:grundlagen_rs232}
+  \small
+  \begin{tabular}{|p{0.18\textwidth}|p{0.49\textwidth}|p{0.2\textwidth}|}
+    \hline
+    \raggedright \textbf{Einstellung} & \raggedright \textbf{Bedeutung} & \raggedright \textbf{Wert im Projekt} \tabularnewline \hline
+    \raggedright Baudrate & \raggedright Geschwindigkeit der Übertragung, hier in Bit pro Sekunde & \raggedright 19\,200\,Bd \tabularnewline \hline
+    \raggedright Datenbits & \raggedright Anzahl der Bits je Zeichen & \raggedright 8 \tabularnewline \hline
+    \raggedright Parität & \raggedright zusätzliches Bit zur einfachen Fehlererkennung & \raggedright keine \tabularnewline \hline
+    \raggedright Stoppbits & \raggedright kennzeichnen das Ende eines Zeichens & \raggedright 1 \tabularnewline \hline
+  \end{tabular}
+\end{table}
+
+Die Kombination aus acht Datenbits, keiner Parität und einem Stoppbit wird kurz als 8N1 geschrieben. Stimmen die Einstellungen auf beiden Seiten nicht überein, kommen unlesbare Zeichen an. \cite{adi_rs232_2001} Moderne Laptops besitzen in der Regel keinen RS232-Anschluss mehr. Es wird dann ein Adapter oder, wie in dieser Arbeit, ein Konverter benötigt.
+
+\subsection{Ethernet und Netzwerkkommunikation}
+\label{sec:grundlagen_ethernet}
+
+\subsubsection{Ethernet und Switch}
+
+% Fundstelle: cisco_switching, Abschn.~Understanding Layer 2 Ethernet Switching
+Ethernet ist eine weit verbreitete Technik für kabelgebundene lokale Netzwerke. Die Geräte werden dabei meist über einen Switch verbunden. Jedes Netzwerkgerät besitzt eine eigene Hardwareadresse, die MAC-Adresse. Der Switch merkt sich, an welchem Anschluss welche MAC-Adresse erreichbar ist. Daten kann er dadurch gezielt an den richtigen Anschluss weiterleiten. \cite{cisco_switching}
+
+Ist am Switch noch ein Anschluss frei, lässt sich ein weiteres Gerät einfach mit einer Netzwerkleitung anschließen. Dieser Vorteil wird für die neue Anbindung des QR-Code-Scanners genutzt.
 
 \subsubsection{IP-Adresse und Subnetz}
 
-Eine IPv4-Adresse besteht aus 32~Bit. Die Subnetzmaske legt fest, welcher Teil für das lokale Netz maßgeblich ist. Ein Teilnehmer prüft anhand von Zieladresse und Maske, ob das Ziel unmittelbar im angeschlossenen Netz erreichbar ist oder die Weiterleitung über ein Gateway erforderlich wird. Für den Austausch zwischen zwei Teilnehmern im selben lokalen IP-Netz ist kein Router erforderlich. \cite[Abschn.~3.3.1.1]{rfc1122}
+Damit sich Geräte im Netzwerk gezielt ansprechen lassen, erhält jedes Gerät eine IP-Adresse. Sie ist mit einer Postanschrift vergleichbar und darf im selben Netz nur einmal vorkommen. Eine IPv4-Adresse besteht aus vier Zahlen zwischen 0 und 255, zum Beispiel 192.168.0.20 für die SPS.
 
-Der in der Bestandsaufnahme verwendete Bereich 192.168.0.0/24 gehört zum privaten Adressraum nach RFC~1918. Die Schreibweise /24 entspricht der Maske 255.255.255.0. In diesem Subnetz sind 192.168.0.0 die Netzadresse und 192.168.0.255 die Broadcastadresse. Die verbleibenden Hostadressen müssen innerhalb des Netzes eindeutig vergeben werden. Die konkrete Zuordnung zu Rechner und Konverter wird erst im Netzwerkkonzept festgelegt; die bereits vergebenen Adressen sind dabei zu berücksichtigen. \cite{rfc1918}
+% Fundstelle: rfc1122, Abschn.~3.3.1.1
+Die Subnetzmaske legt fest, welcher Teil der Adresse das Netz und welcher Teil das einzelne Gerät beschreibt. Im Anlagennetz lautet sie 255.255.255.0. Die ersten drei Zahlen sind damit bei allen Geräten gleich (192.168.0), nur die letzte Zahl unterscheidet sich. Geräte im selben Subnetz können direkt miteinander kommunizieren, ein Router ist dafür nicht erforderlich. \cite{rfc1122} Adressen, die mit 192.168 beginnen, sind für private Netze reserviert. \cite{rfc1918}
 
-\subsubsection{TCP-Verbindung und Datengrenzen}
+\subsubsection{TCP, Port, Client und Server}
 
-TCP stellt Anwendungen einen zuverlässigen, geordneten Bytestrom zur Verfügung. Sequenznummern, Prüfsummen und Wiederholungen dienen dazu, Übertragungsfehler und Verluste zu behandeln. Die Verbindung wird zwischen Endpunkten aufgebaut, die durch IP-Adressen und TCP-Portnummern bestimmt werden. Die transportierte Bytefolge besitzt jedoch keine für die Anwendung verbindlichen Nachrichtengrenzen. Die Aufteilung in TCP-Segmente stimmt deshalb nicht notwendigerweise mit der Aufteilung in Scannerantworten überein. TCP garantiert außerdem keine feste maximale Übertragungsdauer. \cite[Abschn.~2.2 und 3.7]{rfc9293}
+Das Protokoll TCP (Transmission Control Protocol) sorgt dafür, dass Daten zuverlässig und in der richtigen Reihenfolge ankommen. Verlorene Daten werden erneut gesendet. Neben der IP-Adresse wird eine Portnummer angegeben. Sie bestimmt, welches Programm oder welcher Dienst auf dem Gerät angesprochen wird. \cite{rfc9293} Dieser Port ist nur eine Nummer und nicht mit einem Anschluss am Switch zu verwechseln.
 
-Für die Python-Anwendung bedeutet dies, dass ein einzelner Empfangsaufruf nur einen Teil einer Antwort oder bereits mehrere Antworten enthalten kann. Die Daten müssen daher zunächst gesammelt und anschließend anhand des vereinbarten Nachrichtenformats ausgewertet werden. Die Python-Dokumentation beschreibt hierfür beispielsweise feste Nachrichtenlängen, Längenangaben oder Trennzeichen. \cite{python_socket_howto}
+Beim Aufbau einer Verbindung gibt es zwei Rollen. Der Server wartet auf eine Verbindung, der Client baut sie auf. Danach können beide Seiten Daten senden und empfangen. In dieser Arbeit ist der Konverter der Server und das Python-Programm der Client.
 
-Ein einfaches Beispiel verdeutlicht die Konsequenz: Sendet ein Scanner die beiden mit CR abgeschlossenen Datensätze \texttt{123<CR>} und \texttt{456<CR>}, könnte die Anwendung zunächst \texttt{12} und danach \texttt{3<CR>456<CR>} empfangen. Im ersten Schritt liegt noch kein vollständiger Datensatz vor, im zweiten sind zwei Datensätze zu verarbeiten. Die Darstellung ist ein Protokollbeispiel; sie legt das tatsächliche Abschlusszeichen des eingesetzten Scanners nicht fest.
+TCP überträgt die Daten als fortlaufende Folge von Zeichen. Das empfangende Programm muss deshalb selbst erkennen, wo eine Nachricht endet. Häufig wird dafür ein festes Abschlusszeichen verwendet. Wie dies im Python-Programm gelöst ist, beschreibt Abschnitt~\ref{sec:qr_python}.
 
-\subsection{Anbindung serieller Geräte über einen Ethernet-Konverter}
+\subsection{RS232-Ethernet-Konverter}
 \label{sec:grundlagen_konverter}
 
-\subsubsection{Arbeitsprinzip und Betriebsarten}
+% Fundstelle: usr410s_grundlagen, Abschn.~2.2 und 2.3.2
+Ein RS232-Ethernet-Konverter verbindet ein Gerät mit serieller Schnittstelle mit einem Netzwerk. Er empfängt die Daten auf der seriellen Seite und sendet sie über Ethernet weiter. In der Gegenrichtung arbeitet er genauso. Den Inhalt der Daten verändert er im einfachen, transparenten Betrieb nicht. In dieser Arbeit wird ein Konverter des Herstellers PUSR mit der Modellbezeichnung USR-TCP232-410S eingesetzt. Er besitzt einen RS232-Anschluss für den Scanner und einen Ethernet-Anschluss für das Netzwerk. Der Konverter kann unter anderem als TCP-Server oder als TCP-Client betrieben werden. \cite{usr410s_grundlagen}
 
-Ein serieller Geräteserver empfängt Daten an der seriellen Schnittstelle und überträgt sie über das Netzwerk an eine Gegenstelle. In umgekehrter Richtung gibt er empfangene Netzwerkdaten über die serielle Schnittstelle aus. Im transparenten Betrieb bleibt die Bedeutung der Nutzdaten Sache der angeschlossenen Anwendungen. Der Konverter ergänzt somit einen Netzwerkzugang für ein serielles Gerät; die fachliche Auswertung des Codes wird dadurch nicht übernommen.
+% Fundstelle: usr410s_grundlagen, Abschn.~2.3.4
+Abbildung~\ref{fig:rs232_ethernet} zeigt die Umwandlung am Beispiel des Wortes \glqq Buche\grqq{}. Über RS232 kommen die Zeichen einzeln an, jeweils zwischen einem Startbit und einem Stoppbit. Der Konverter speichert die empfangenen Zeichen kurz in einem Puffer und sendet sie anschließend gemeinsam als Paket über Ethernet. Dem Paket werden die Adressen hinzugefügt, die für den Weg durch das Netzwerk benötigt werden. Je nach Einstellung können die Zeichen auch auf mehrere Pakete verteilt werden. \cite{usr410s_grundlagen}
 
-Als Herstellerbeispiel beschreibt das Handbuch des USR-TCP232-410s TCP-Server- und TCP-Client-Betrieb, UDP-Betriebsarten sowie die Einbindung über einen virtuellen COM-Port. Als TCP-Server wartet das Gerät auf Verbindungen an einem konfigurierten Port. Als TCP-Client baut es die Verbindung zu einer vorgegebenen Gegenstelle auf. Eine VCOM-Software stellt der vorhandenen Anwendung einen virtuellen seriellen Anschluss bereit. \cite[Abschn.~2.2 und 2.3.2]{usr410s_grundlagen}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/rs232_zu_ethernet.pdf}
+  \caption[Vom RS232-Zeichen zum Ethernet-Paket]{Vom RS232-Zeichen zum Ethernet-Paket, vereinfacht \quelle{(eigene Darstellung)}}
+  \label{fig:rs232_ethernet}
+\end{figure}
 
-Für die vorgesehene Scanneranbindung bietet sich als Konzept an, den Konverter als TCP-Server und die Python-Anwendung als Client zu betreiben. Der Rechner initiiert dann die Verbindung zum bekannten Konverterdienst. Diese Rollenverteilung ist unabhängig von der Datenrichtung: Nach dem Verbindungsaufbau können Befehle zum Scanner und Antworten zum Rechner übertragen werden. Die endgültige Auswahl der Betriebsart und die konkrete Parametrierung gehören zum Umsetzungskapitel.
+Am Konverter müssen beide Seiten passend eingestellt werden. Auf der seriellen Seite gelten die Werte aus Tabelle~\ref{tab:grundlagen_rs232}. Auf der Netzwerkseite werden IP-Adresse, Subnetzmaske, Betriebsart und Port festgelegt.
 
-Eine virtuelle COM-Schnittstelle würde den bisherigen seriellen Zugriff weitgehend beibehalten, setzt aber passende zusätzliche Software auf dem Rechner voraus. Ein direkter Socket-Zugriff verlagert die Netzwerkverbindung in die Python-Anwendung. Daraus ergeben sich unterschiedliche Aufwände für Einrichtung, Wartung und Fehlerbehandlung. Der spätere Variantenvergleich muss diese Gesichtspunkte für den tatsächlich eingesetzten Rechner und Konverter bewerten.
+Abbildung~\ref{fig:scannerweg} zeigt den gesamten Weg der Daten. Der Scanner liest den QR-Code und gibt den Inhalt über die Anschlussbox und RS232 an den Konverter weiter. Dieser sendet die Daten über den Switch an den Rechner. Das Python-Programm ordnet dem Code einen Lagerplatz zu und übergibt den Auftrag, ebenfalls über den Switch, an die SPS.
 
-\subsubsection{Pufferung und zeitliches Verhalten}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{images/scannerweg_netzwerk.pdf}
+  \caption[Weg der Scannerdaten im Anlagennetz]{Weg der Scannerdaten nach der Umstellung \quelle{(eigene Darstellung)}}
+  \label{fig:scannerweg}
+\end{figure}
 
-Die serielle Schnittstelle und das Netzwerk arbeiten mit unterschiedlichen Datenraten. Der Konverter puffert deshalb Daten. Beim USR-TCP232-410s können Zeit- und Längenkriterien festlegen, wann gesammelte serielle Daten an das Netzwerk weitergegeben werden. Diese Paketierung beeinflusst die zusätzliche Wartezeit, ersetzt aber nicht die Auswertung des Nachrichtenformats in der empfangenden Anwendung. \cite[Abschn.~2.3.4]{usr410s_grundlagen}
+Der Rechner muss dadurch nicht mehr direkt mit dem Scanner verbunden sein. Er wird aber weiterhin benötigt, weil das Python-Programm die Codes auswertet. Der Vorteil liegt in der einfacheren Anbindung über das vorhandene Netzwerk.
 
-Für die Planung lässt sich die Zeit bis zur Bereitstellung eines Scannerergebnisses näherungsweise in Beiträge zerlegen:
-\begin{equation}
-  t_{\mathrm{gesamt}} \approx t_{\mathrm{Erkennung}} + t_{\mathrm{seriell}}
-  + t_{\mathrm{Puffer}} + t_{\mathrm{Netz}} + t_{\mathrm{Anwendung}}.
-  \label{eq:scanner_latenz}
-\end{equation}
-Die Darstellung ist eine vereinfachte Betrachtung der Verarbeitungskette, keine gemessene Eigenschaft der Anlage. Sie verdeutlicht, weshalb die nominelle Ethernet-Datenrate allein keine Aussage über die Reaktionszeit des gesamten Scannersystems erlaubt. Die tatsächlichen Werte und ihr Verhalten bei Störungen müssen durch Tests ermittelt werden.
+\subsection{Fazit}
 
-\subsubsection{Verbindungsüberwachung und Übergabe an die SPS}
-
-Die Python-Schnittstelle \texttt{socket} stellt Funktionen zum Verbindungsaufbau, Senden und Empfangen bereit. Mit \texttt{sendall()} können die zu sendenden Bytes vollständig an den Socket übergeben werden; damit ist jedoch noch keine erfolgreiche Verarbeitung durch den Scanner bestätigt. Ein Empfangstimeout begrenzt die Wartezeit eines Aufrufs. Gibt \texttt{recv()} eine leere Bytefolge zurück, signalisiert dies bei einer TCP-Verbindung das Ende des empfangbaren Datenstroms durch Schließen der Gegenstelle. \cite{python_socket_api}
-
-Für die Anwendung ergeben sich daraus drei getrennte Zustände: eine bestehende Verbindung ohne neue Scannerdaten, eine unvollständige Nachricht und eine beendete oder fehlerhafte Verbindung. Nach einer beendeten oder fehlerhaften Verbindung ist vor dem weiteren Datenaustausch ein erneuter Verbindungsaufbau erforderlich. Ein Timeout allein ist dagegen kein Beleg für einen Ausfall. Beim Wiederverbinden muss die Anwendung festlegen, wie unvollständige Daten verworfen und bereits verarbeitete Aufträge behandelt werden. Ein erneutes Senden eines Befehls darf nicht unbemerkt zur doppelten Auftragsausführung führen.
-
-Die Änderung betrifft zunächst ausschließlich den Weg vom Scanner zur Python-Anwendung. Die anschließende Prüfung des Codes und die Übergabe an die SPS bleiben eigenständige Aufgaben. Der vorhandene Rechner wird folglich weiterhin benötigt. Eine spätere Verlagerung der Auftragsverarbeitung auf eine andere Plattform wäre ein zusätzlicher Entwicklungsschritt.
-
-\subsection{Energieführungsketten und stationäre Geräteanordnung}
-\label{sec:grundlagen_energiekette}
-
-Eine Energieführungskette führt Leitungen und Schläuche zwischen feststehenden und bewegten Anlagenteilen. Für die Auswahl und Verlegung sind unter anderem zulässige Biegeradien, Beweglichkeit innerhalb der Kette und eine geeignete Zugentlastung relevant. igus fordert, dass sich die Leitungen in Längsrichtung frei bewegen können und im Bogen keine Zugkräfte auf die Kette ausüben. Eine zu dichte Belegung kann diese Beweglichkeit einschränken. Der Kettenradius muss außerdem zu den eingesetzten Leitungen passen. \cite{igus_befuellung}
-
-Am Modell fährt der bisherige Montageort des IO-Link-Masters mit der horizontalen Einheit mit. Damit müssen auch seine Verbindungen zu feststehenden Komponenten die Bewegung überbrücken. Wird der Master stationär angeordnet, können Versorgung, Netzwerk und die Verbindung zum feststehenden Lichtgitter außerhalb der bewegten Kette geführt werden. Die Verbindung zum mitfahrenden RFID-Lesekopf muss die Bewegung dagegen weiterhin ermöglichen. Diese Überlegung folgt aus der in Kapitel~3 beschriebenen Geräteanordnung.
-
-Für die Auswahl des neuen Montageorts sind deshalb zwei Anforderungen gemeinsam zu betrachten: Die bewegte Leitungsführung soll entlastet werden, gleichzeitig müssen die verbleibenden Sensorleitungen hinsichtlich Länge, Biegeradius und Zugentlastung geeignet sein. Die maximale IO-Link-Verbindungslänge bleibt auch nach dem Versetzen maßgeblich. Eine geringere Anzahl mitgeführter Leitungen lässt eine mechanische Entlastung erwarten; deren Ausmaß und ein ruhigerer Lauf der Achse sind jedoch am aufgebauten System zu prüfen.
-
-Damit liegen die Grundlagen für die drei Maßnahmen vor: die Einordnung des Sicherheitsrelais, die Verbindung des seriellen Scanners mit dem bestehenden Netzwerk und die veränderte Anordnung des IO-Link-Masters. Das folgende Kapitel beschreibt den konkreten Ausgangszustand und leitet daraus die Anforderungen an die Umsetzung ab.
+In diesem Kapitel wurden die Grundlagen für die drei Aufgaben dieser Arbeit erläutert. Das Sicherheitsrelais schaltet die Antriebe bei einem Not-Halt unabhängig vom SPS-Programm ab. Der QR-Code-Scanner kann über einen Konverter in das vorhandene Netzwerk eingebunden werden. Der IO-Link-Master lässt sich an einer festen Stelle montieren, wodurch die Schleppkette entlastet wird. Das folgende Kapitel beschreibt den Zustand der Anlage zu Projektbeginn und leitet daraus die Anforderungen an die Umsetzung ab.

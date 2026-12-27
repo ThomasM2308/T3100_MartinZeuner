@@ -53,7 +53,8 @@ Bei der Auswertung der empfangenen Daten zeigte sich eine weitere Abweichung: Di
 
 Für die Weiterentwicklung wurden drei Möglichkeiten betrachtet. Ein RS232-Ethernet-Konverter kann die seriellen Daten entweder über einen virtuellen COM-Port oder über eine unmittelbar von der Python-Anwendung aufgebaute TCP-Verbindung bereitstellen. Alternativ kann das bereits in der SPS gesteckte Kommunikationsmodul CM PtP RS232 BA für den direkten Empfang der Scannerdaten verwendet werden.
 
-Bei einem virtuellen COM-Port bildet eine Herstellersoftware die Netzwerkverbindung auf eine serielle Schnittstelle des Rechners ab. Die bisherige Verarbeitung mit \emph{pyserial} könnte dadurch weitgehend erhalten bleiben. Für den Betrieb wäre jedoch auf jedem eingesetzten Rechner die entsprechende Software einzurichten. Die Abhängigkeit von einem lokalen RS232-Anschluss würde damit durch die Abhängigkeit von einer zusätzlichen Treiberinstallation ersetzt. \cite[Abschn.~2.3.2]{usr410s_grundlagen}
+% Fundstelle: usr410s_grundlagen, Abschn.~2.3.2
+Bei einem virtuellen COM-Port bildet eine Herstellersoftware die Netzwerkverbindung auf eine serielle Schnittstelle des Rechners ab. Die bisherige Verarbeitung mit \emph{pyserial} könnte dadurch weitgehend erhalten bleiben. Für den Betrieb wäre jedoch auf jedem eingesetzten Rechner die entsprechende Software einzurichten. Die Abhängigkeit von einem lokalen RS232-Anschluss würde damit durch die Abhängigkeit von einer zusätzlichen Treiberinstallation ersetzt. \cite{usr410s_grundlagen}
 
 Eine direkte Anbindung an die SPS über das CM-PtP-Modul würde dagegen die Zuständigkeit für den Empfang der Codes verändern. Die Zuordnung der Codes zu den Auftragsdaten müsste dann ebenfalls in der SPS umgesetzt oder über eine zusätzliche Schnittstelle mit der bestehenden Python-Anwendung abgestimmt werden. Diese Variante würde somit eine weitergehende Überarbeitung der vorhandenen Auftragsverarbeitung erfordern. Für die angestrebte Umstellung des Übertragungswegs wurde sie deshalb nicht weiterverfolgt.
 
@@ -62,7 +63,8 @@ Gewählt wurde die direkte TCP-Verbindung zwischen Konverter und Python-Anwendun
 \subsection{Einbindung in das Anlagennetz}
 \label{sec:qr_netz}
 
-Die Kommunikation erfolgt innerhalb des Subnetzes 192.168.0.0/24. Der Konverter wird an den Switch auf dem Bauteilträger angeschlossen und ist damit über dieselbe Netzwerkinfrastruktur erreichbar wie die SPS. Für den hier betrachteten Datenaustausch innerhalb dieses Subnetzes ist kein Gateway erforderlich. \cite[Abschn.~3.3.1.1]{rfc1122} Tabelle~\ref{tab:qr_adressplan} fasst die Adressierung zusammen. Die bestehenden Geräteadressen wurden der Netzsicht des TIA-Projekts entnommen; der Rechner erhält eine feste Adresse.
+% Fundstelle: rfc1122, Abschn.~3.3.1.1
+Die Kommunikation erfolgt innerhalb des Subnetzes 192.168.0.0/24. Der Konverter wird an den Switch auf dem Bauteilträger angeschlossen und ist damit über dieselbe Netzwerkinfrastruktur erreichbar wie die SPS. Für den hier betrachteten Datenaustausch innerhalb dieses Subnetzes ist kein Gateway erforderlich. \cite{rfc1122} Tabelle~\ref{tab:qr_adressplan} fasst die Adressierung zusammen. Die bestehenden Geräteadressen wurden der Netzsicht des TIA-Projekts entnommen; der Rechner erhält eine feste Adresse.
 
 \begin{table}[htbp]
   \centering

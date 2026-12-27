@@ -1,0 +1,32 @@
+% Quelltext der Abbildung "Weg der Scannerdaten" (eigene Darstellung).
+% Neu erzeugen im Ordner images mit: pdflatex scannerweg_netzwerk.tex
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>=Stealth, font=\small,
+  geraet/.style={draw, thick, rounded corners=2pt, fill=blue!7, minimum width=2.9cm, minimum height=1.15cm, align=center},
+  seriell/.style={very thick, orange!85!black},
+  eth/.style={very thick, green!45!black}]
+  \node[geraet] (scan) at (0,0)    {QR-Scanner\\Matrix 200};
+  \node[geraet] (cbx)  at (0,-2.2)  {Anschlussbox\\CBX100};
+  \node[geraet] (conv) at (0,-4.4)  {RS232-Ethernet-\\Konverter};
+  \node[geraet, fill=green!9, minimum width=2.4cm] (sw) at (5.2,-4.4) {Switch};
+  \node[geraet] (pc)   at (5.2,-2.2)  {Rechner mit\\Python-Programm};
+  \node[geraet] (sps)  at (10.4,-4.4) {SPS\\S7-1500};
+  \node[geraet] (hmi)  at (10.4,-2.2) {HMI};
+  \node[geraet] (iol)  at (5.2,-6.6) {IO-Link-Master\\AL1100};
+  \draw[seriell] (scan) -- node[right, black]{Scannerleitung} (cbx);
+  \draw[seriell] (cbx) -- node[right, black]{RS232} (conv);
+  \draw[eth] (conv) -- node[above, black]{Ethernet} (sw);
+  \draw[eth] (sw) -- (pc);
+  \draw[eth] (sw) -- (sps);
+  \draw[eth] (sw) -- (hmi);
+  \draw[eth] (sw) -- (iol);
+  \draw[seriell] (8.0,-6.35) -- (8.7,-6.35) node[right, black]{serielle Verbindung};
+  \draw[eth] (8.0,-6.85) -- (8.7,-6.85) node[right, black]{Ethernet};
+\end{tikzpicture}
+\end{document}

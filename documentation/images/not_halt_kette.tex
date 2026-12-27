@@ -1,0 +1,33 @@
+% Quelltext der Abbildung "Not-Halt-Kette" (eigene Darstellung, Prinzip ohne Klemmenangaben).
+% Neu erzeugen im Ordner images mit: pdflatex not_halt_kette.tex
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>=Stealth, font=\small,
+  geraet/.style={draw, thick, rounded corners=2pt, fill=blue!7, minimum width=2.7cm, minimum height=1.15cm, align=center},
+  sicher/.style={geraet, fill=red!10, draw=red!65!black},
+  kontakt/.style={sicher, minimum width=2.7cm}]
+  \node[sicher] (nh)   at (0,0) {Not-Halt-Taster};
+  \node[sicher] (pnoz) at (7.4,0) {Sicherheitsrelais\\PNOZ s4};
+  \node[geraet] (sps)  at (0,-2.4) {SPS};
+  \node[geraet] (kr)   at (3.7,-2.4) {Koppelrelais};
+  \node[kontakt] (k1)  at (7.4,-2.4) {Sicherheits-\\kontakte};
+  \node[geraet] (mot)  at (11.4,-2.4) {Motoren der\\beiden Achsen};
+  \node[geraet] (u)    at (3.7,-4.3) {24-V-Versorgung};
+  \node[kontakt] (k2)  at (7.4,-4.3) {Sicherheits-\\kontakt};
+  \node[geraet] (v)    at (11.4,-4.3) {Druckluftventil};
+  \draw[->, very thick, red!65!black] ([yshift=2.5mm]nh.east) -- node[above, black]{Kanal 1} ([yshift=2.5mm]pnoz.west);
+  \draw[->, very thick, red!65!black] ([yshift=-2.5mm]nh.east) -- node[below, black]{Kanal 2} ([yshift=-2.5mm]pnoz.west);
+  \draw[->, thick] (sps) -- (kr);
+  \draw[->, thick] (kr) -- (k1);
+  \draw[->, thick] (k1) -- (mot);
+  \draw[->, thick] (u) -- (k2);
+  \draw[->, thick] (k2) -- (v);
+  \draw[->, thick, dashed, red!65!black] (pnoz) -- node[right, black]{schaltet} (k1);
+  \draw[thick, dashed, red!65!black] (k1) -- (k2);
+\end{tikzpicture}
+\end{document}
