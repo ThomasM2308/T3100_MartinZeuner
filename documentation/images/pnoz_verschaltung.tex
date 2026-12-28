@@ -24,28 +24,27 @@
 
   % Sicherheitsrelais
   \draw[thick, rounded corners=3pt, fill=red!8, draw=red!65!black] (3.2,0) rectangle (15.1,5.2);
-  \node[align=center] at (4.55,2.6) {\textbf{PILZ}\\\textbf{PNOZ s4}};
+  \node[align=center] at (4.7,2.85) {\textbf{PILZ}\\\textbf{PNOZ s4}};
 
-  % Not-Halt-Taster
-  \draw[thick, rounded corners=2pt, fill=red!8, draw=red!65!black] (-1.9,1.35) rectangle (1.5,5.2);
-  \node[font=\bfseries] at (-0.2,4.88) {Not-Halt-Taster};
-  % Kanal 2 oben, Kanal 1 unten (Oeffner)
-  \foreach \o/\u/\k in {4.4/3.4/2, 2.7/1.7/1}{
-    \draw[sicher] (3.2,\o) -- (0.0,\o) -- (0.0,\o-0.22) -- ++(0.17,0);
-    \draw[sicher] (3.2,\u) -- (0.0,\u) -- (0.0,\u+0.2) -- (0.12,\o-0.14);
-    \node[font=\footnotesize] at (0.82,{(\o+\u)/2}) {Kanal \k};
-    \draw[dashed, thick] (-0.85,{(\o+\u)/2}) -- (0.04,{(\o+\u)/2});}
-  \draw[thick] (-0.85,2.2) -- (-0.85,3.9);
-  \draw[thick] (-1.3,3.05) -- (-0.85,3.05);
-  \draw[thick, fill=red!75!black] (-1.3,2.65) -- (-1.3,3.45) to[out=180,in=180,looseness=1.1] cycle;
+  % Not-Halt-Taster: zwei Oeffner nebeneinander, gemeinsam betaetigt
+  \draw[thick, rounded corners=2pt, fill=red!8, draw=red!65!black] (-2.6,1.3) rectangle (2.15,5.2);
+  \node[font=\bfseries] at (-0.22,4.87) {Not-Halt-Taster};
+  % \x = Lage des Kontakts, \o/\u = Hoehe der Klemmen am Relais, \k = Kanal
+  \foreach \x/\o/\u/\k in {-0.95/4.4/1.7/1, 0.6/3.95/2.15/2}{
+    \draw[sicher] (3.2,\o) -- (\x,\o) -- (\x,3.4) -- ++(0.18,0);
+    \draw[sicher] (3.2,\u) -- (\x,\u) -- (\x,2.7) -- (\x+0.13,3.5);
+    \node[right, font=\footnotesize] at (\x+0.12,2.72) {Kanal \k};}
+  % gemeinsame Betaetigung
+  \draw[dashed, thick] (-1.85,3.1) -- (0.67,3.1);
+  \draw[thick, fill=red!75!black] (-1.85,2.7) -- (-1.85,3.5) to[out=180,in=180,looseness=1.1] cycle;
 
   % Bruecke S12-S34
-  \draw[sicher] (2.35,1.7) -- (2.35,0.7) -- (3.2,0.7);
-  \fill[red!65!black] (2.35,1.7) circle (2pt);
-  \node[left, font=\footnotesize, align=right] at (2.3,0.75) {Brücke\\(autom. Start)};
+  \draw[sicher] (2.65,1.7) -- (2.65,0.7) -- (3.2,0.7);
+  \fill[red!65!black] (2.65,1.7) circle (2pt);
+  \node[left, font=\footnotesize, align=right] at (2.6,0.75) {Brücke\\(autom. Start)};
 
   % Klemmen links
-  \foreach \y/\n in {4.4/S21,3.4/S22,2.7/S11,1.7/S12,0.7/S34}{
+  \foreach \y/\n in {4.4/S11,3.95/S21,2.15/S22,1.7/S12,0.7/S34}{
     \node[klemme] at (3.2,\y) {}; \node[kl, right] at (3.27,\y) {\n};}
 
   % Versorgung A1/A2
@@ -53,7 +52,7 @@
   \fill (4.55,8.1) circle (2pt); \fill (4.55,-3.1) circle (2pt);
 
   % Kontakte
-  \draw[dashed, thick] (5.45,2.6) -- (12.98,2.6);
+  \draw[dashed, thick] (5.6,2.6) -- (13.17,2.6);
   \foreach \x in {6.7,8.95,11.2}{
     \draw[leitung] (\x,5.2) -- (\x,3.1); \draw[leitung] (\x,0) -- (\x,2.1) -- (\x-0.42,3.0);}
   \draw[leitung] (13.1,5.2) -- (13.1,3.0) -- (13.28,3.0); \draw[leitung] (13.1,0) -- (13.1,2.1) -- (13.24,3.12);
