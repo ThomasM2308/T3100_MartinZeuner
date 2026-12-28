@@ -160,7 +160,7 @@ Die Inbetriebnahme fand am 23.11.2026 statt. Sie erfolgte in drei Schritten, die
 
 Im \textbf{ersten Schritt} wurde der Scanner noch über die bisherige RS232-Verbindung betrieben. Damit war sichergestellt, dass Scanner und Python-Programm grundsätzlich zusammenarbeiten (vgl. Abschnitt~\ref{sec:qr_ist}). Im \textbf{zweiten Schritt} wurde der Konverter eingebaut und die Übertragung über das Netzwerk geprüft. Nachdem die Baudrate angepasst war, kamen die Codes vollständig an (vgl. Abschnitt~\ref{sec:qr_konfig}). Im \textbf{dritten Schritt} wurde der gesamte Ablauf mit der SPS getestet, vom Scannen des Codes bis zum Auslagern des Materials. Vor jedem dieser Versuche wurde der Fahrbereich geräumt und der Zugang zum Not-Halt sichergestellt.
 
-Im dritten Schritt wurden neben dem normalen Auslagern auch Fälle geprüft, in denen kein Material ausgelagert werden darf. Ist der Lagerplatz zum gescannten Code leer, startet die SPS die Fahrt nicht und zeigt eine Meldung am HMI. Das Python-Programm löscht den Auftrag nach 20\,s, damit der nächste Code gescannt werden kann. Tabelle~\ref{tab:qr_ergebnisse} zeigt die Ergebnisse, das ausführliche Protokoll steht in Anhang~\ref{sec:anhang_qr_tests}.
+Im dritten Schritt wurden neben dem normalen Auslagern auch Fälle geprüft, in denen kein Material ausgelagert werden darf. Ist der Lagerplatz zum gescannten Code leer, startet die SPS die Fahrt nicht und zeigt eine Meldung am HMI. Das Python-Programm löscht den Auftrag nach 20\,s, damit der nächste Code gescannt werden kann. Tabelle~\ref{tab:qr_ergebnisse} zeigt die Ergebnisse.
 
 \begin{table}[htbp]
   \centering
