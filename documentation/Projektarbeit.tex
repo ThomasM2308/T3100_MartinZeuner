@@ -26,6 +26,7 @@
 	a4paper,
 	12pt,
 	parskip = half,
+	numbers=endperiod, % Punkt nach der Kapitelnummer (1. statt 1)
 	listof=totoc,
 	bibliography=totoc,
     headheight = 50pt]
@@ -132,6 +133,8 @@
 %Quellenangabe von Grafiken ------------------------------------------------------------------------------------
 \newcommand*{\quelle}[1]{\footnotesize ~#1}
 %Größe von Abbildungen------------------------------------------------------------------------------------------
+% Roter Hinweiskasten für offene Arbeiten. Vor der Abgabe alle \todobox{...} löschen.
+\newcommand{\todobox}[1]{\par\smallskip\noindent\colorbox{red!15}{\parbox{\dimexpr\textwidth-2\fboxsep}{\textbf{\color{red}TO-DO: #1}}}\par\medskip}
 \newcommand{\imgsmall}{0.25\textwidth}
 \newcommand{\imgmedium}{0.5\textwidth}
 \newcommand{\imgbig}{0.75\textwidth}
@@ -286,9 +289,6 @@
     \input{content/06_IO-Link-Master.tex}
     \newpage
     \input{content/07_Fazit_und_Ausblick.tex}
-    \clearpage
-    \appendix
-    \input{content/103_Anhang_QR-Scanner.tex}
     \newpage
     %\input{content/06_MomentaufnahmeBisherigeLösung.tex}
     %\newpage
