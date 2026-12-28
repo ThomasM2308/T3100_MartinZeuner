@@ -1,60 +1,47 @@
-% ACHTUNG: vorübergehend TEXT DER VORGÄNGER als Platzhalter – vor der Abgabe durch eigenen Text ersetzen.
+% Eigene Angaben zur KI-Nutzung, Entwurf vom 28.12.2026.
+% Abbildungsnummern laufen über \ref automatisch mit.
 \section*{Nutzung künstlicher Intelligenzen}
-
-\noindent\colorbox{red!15}{\parbox{\dimexpr\textwidth-2\fboxsep}{\textbf{\color{red}PLATZHALTER: Text der Vorgängerarbeit (Schaal \& Zorko) – vor der Abgabe vollständig durch eigenen Text ersetzen!}}}
 
 In folgender Tabelle werden verschiedene KI-Werkzeuge und deren Nutzung in Verbindung mit dieser Arbeit beschrieben. Durch den Einsatz dieser KI-Werkzeuge konnte die Arbeitseffizienz gesteigert werden.
 
-\begin{tabular}{|p{2.2cm}|p{9.5cm}|p{3.5cm}|}
+\medskip
+% etwas engerer Zeilenabstand, damit die Tabelle auf eine Seite passt
+{\linespread{1.1}\selectfont
+\noindent
+\begin{tabular}{|p{2.2cm}|p{9.1cm}|p{3.3cm}|}
   \hline
   \textbf{Werkzeug} & \textbf{Beschreibung der Nutzung} & \textbf{Arbeitsschritt / Kapitel} \\
   \hline
   \multicolumn{3}{|l|}{\textbf{Allgemein}} \\
   \hline
-  ChatGPT/ RAFIGPT (Claude)/ Gemini & Überblick über Themen gewinnen, Themen einordnen, den eigenen Lösungsweg evaluieren und allgemeine Unterstützung. & Allgemein \\
+  ChatGPT, Claude, Gemini & Einstieg in neue Themen, Klärung von Verständnisfragen und Rückmeldung zu eigenen Lösungsideen & Gesamte Arbeit \\
   \hline
-  \multicolumn{3}{|l|}{\textbf{1. Recherche und Erstellung der Anforderungen an HMI-Systeme}} \\
+  \multicolumn{3}{|l|}{\textbf{1. Recherche}} \\
   \hline
-  ChatGPT/ RAFI-GPT (Claude) &
-  Recherche zu HMI-Konzepten, Zusammenfassung von Fachliteratur, Unterstützung bei der Definition von Anforderungen sowie Einordnung technischer Standards. &
-  Anforderungen an HMI-Systeme \\
+  ChatGPT & Suche nach Quellen und Herstellerunterlagen & Kapitel 2 \\
   \hline
-  \multicolumn{3}{|l|}{\textbf{2. Recherche zu am Markt gebotenen Lösungssystemen}} \\
+  Claude & Auswertung von Datenblättern und Betriebsanleitungen & Kapitel 2 bis 6 \\
   \hline
-  ChatGPT/ RAFI-GPT (Claude) &
-  Vergleich vorhandener HMI-Lösungen, Erarbeitung von Lösungskonzepten, Bewertung von Vor- und Nachteilen sowie Unterstützung bei Architekturentscheidungen. &
-  Konzeption der HMI-Architektur \\
+  \multicolumn{3}{|l|}{\textbf{2. Sicherheitsrelais}} \\
   \hline
-  \multicolumn{3}{|l|}{\textbf{3. Erstellung des Prototyps}} \\
+  Claude & Auswertung der Betriebsanleitung des Sicherheitsrelais und Erklärung der Anschlüsse & Kapitel 4 \\
   \hline
-  RAFI-GPT (Claude)/ Gemini &
-  Unterstützung bei der Einarbeitung in TwinCAT, Erklärung von Funktionen der Entwicklungsumgebung, Hilfestellung beim Programmieren sowie beim Lösen von Fehlern anhand Fehlermeldungen. &
-  Programmierung / TwinCAT \\
+  \multicolumn{3}{|l|}{\textbf{3. Programmierung der Scanneranbindung in Python}} \\
   \hline
-  \multicolumn{3}{|l|}{\textbf{4. Konzeption der KI-basierten Predictive-Maintenance-Strategien}} \\
+  ChatGPT & \textbf{Einarbeitung in den Code der Vorgänger:} Erklärung von Aufbau und Funktionen des Programms & Kapitel 5 \\
   \hline
-  RAFI-GPT (Claude) &
-  Unterstützung bei der Entwicklung einer Datenstruktur, Strukturierung relevanter Prozessdaten, Konzeption der Anwendungsfälle sowie Bewertung von Lösungsmodellen. &
-  Konzeption Predictive-Maintenance-Strategien \\
+  ChatGPT, Claude & \textbf{Programmierung:} Empfehlungen, wie die einzelnen Programmteile umgesetzt werden können, und Erklärung der Gründe & Kapitel 5 \\
   \hline
-  \multicolumn{3}{|l|}{\textbf{5. Erstellen der Dokumentation}} \\
+  ChatGPT, Claude & \textbf{Inbetriebnahme und Fehlersuche:} Unterstützung beim Eingrenzen und Beheben von Fehlern & Kapitel 5 \\
   \hline
-  RAFI-GPT (Claude) & Unterstützung bei der Konzeption, wie erklärende Grafiken gestaltet werden können & Erstellung von Grafiken \\
+  \multicolumn{3}{|l|}{\textbf{4. Dokumentation}} \\
   \hline
-  RAFI-GPT (Claude) & Unterstützung zum Eingrenzen von Texten und Inhalten & Abgrenzen von Inhalten \\
+  ChatGPT & \textbf{Texte:} Ausarbeitung und sprachliche Überarbeitung von Textfassungen & Kapitel 2 und 5 \\
   \hline
-  ChatGPT & Unterstützung beim Umgang mit VS-Code & Dokumentation \\
+  Claude & \textbf{Texte:} Gliederung, Erstellung von Rohfassungen nach Angaben der Autoren sowie inhaltliche und sprachliche Überarbeitung & Kapitel 2 bis 7, Anhang \\
   \hline
-  GitHub Copilot & Unterstützung beim Verfassen einzelner Formulierungen sowie bei der Korrektur von Rechtschreibfehlern & Dokumentation\\
+  Claude, \mbox{Gemini} & \textbf{Abbildungen:} Erstellung von Abbildungen, unter anderem der Abbildungen \ref{fig:not_halt_kette}, \ref{fig:rs232_ethernet}, \ref{fig:scannerweg} und \ref{fig:pnoz_anschlussplan} & Kapitel 2 und 4 \\
   \hline
-  ChatGPT & Unterstützung bei Latex und Analyse von Compilerfehlern & Dokumentation \\
+  Claude & \textbf{LaTeX und GitHub:} Bearbeitung und Verwaltung der Dateien, Fehlersuche beim Erzeugen des Dokuments & Gesamte Arbeit \\
   \hline
-\end{tabular}
-
-
-
-
-
-
-
-
+\end{tabular}\par}
