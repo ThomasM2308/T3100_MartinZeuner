@@ -1,37 +1,25 @@
-% =====================================================================================================
-% Kapitel 7: Fazit und Ausblick                                                 Zielumfang: ca. 2 Seiten
-% Erst ganz am Ende schreiben.
-% =====================================================================================================
-
+% !TeX root = ../Projektarbeit.tex
 \section{Fazit und Ausblick}
 \label{sec:fazit}
 
-\todobox{An Kapitel 7 muss noch gearbeitet werden. Das Fazit fehlt noch, der Ausblick ist begonnen.}
-
 \subsection{Fazit}
-\todobox{Fazit schreiben: Welche der drei Ziele aus Kapitel 1 wurden erreicht? Was sind die wichtigsten Ergebnisse?}
-% INHALT:  - Ziele aus Kapitel 1.3 einzeln aufgreifen: erreicht / teilweise / nicht – mit Beleg
-%          - wichtigste Erkenntnisse, Grenzen der Arbeit (z. B. keine vollständige Validierung
-%            nach DIN EN ISO 13849)
-% UMFANG:  ca. 1 Seite
+
+Die drei in Kapitel~\ref{sec:bestandsaufnahme} geplanten Umbauten am Modell-Hochregallager wurden umgesetzt. Die Anforderungen an die Befestigung des Sicherheitsrelais und die Entlastung der Schleppkette sind erfüllt. Beim QR-Code-Scanner ist die Umstellung auf Ethernet gelungen. Für den in Tabelle~\ref{tab:schwachstellen} geforderten selbstständigen Wiederaufbau der Verbindung nach einem Ausfall fehlt noch der praktische Nachweis.
+
+Das Sicherheitsrelais PILZ PNOZ~s4 ist nun fest auf der Hutschiene neben der SPS montiert. Die Klemmen sind dort besser zugänglich als an der Rückseite des Prototyps. Bei der Funktionsprüfung schaltete das Relais wie vor dem Umbau beide Achsantriebe ab und unterbrach die Druckluftversorgung des Zylinders. Nach dem Entriegeln des Not-Halt-Tasters blieb die Anlage im Versuch stehen. Aus dieser Funktionsprüfung lässt sich kein Performance Level für die gesamte Sicherheitsfunktion ableiten.
+
+Der QR-Code-Scanner ist über einen RS232-Ethernet-Konverter in das Anlagennetz eingebunden. Der Rechner benötigt damit keinen seriellen Anschluss mehr. Das Python-Programm ordnet dem gelesenen Materialnamen weiterhin einen Lagerplatz zu und übergibt den Auftrag an die SPS. Bei der Inbetriebnahme zeigte sich, dass der Funktionsbaustein FB~6 die Belegung anhand der Koordinaten aus der manuellen Übersicht prüfte. Nach der Korrektur verwendet er die Koordinaten des Auftrags. Im anschließenden Test führte die Anlage mehrere Auslageraufträge nacheinander aus. Bei leerem Platz blieb sie stehen und am HMI erschien eine Meldung. Ein unbekannter Code löste keinen Auftrag aus (vgl. Tabelle~\ref{tab:qr_ergebnisse}).
+
+Durch die feste Montage des IO-Link-Masters nahe dem Lichtgitter sank die Zahl der zugehörigen Leitungen in der Schleppkette von drei auf eine. Die Leitungen für Versorgung, Netzwerk und Lichtgitter sind nun fest verlegt. Nur die Leitung zum RFID-Lesekopf muss noch mitgeführt werden (vgl. Tabelle~\ref{tab:iolink_leitungen}). Die horizontale Achse ließ sich im Versuch leichter und leiser verfahren. Wie stark sich die Antriebskraft und die Lautstärke verändert haben, lässt sich aus dieser Beobachtung allein nicht ableiten.
 
 \subsection{Ausblick}
-\todobox{Ausblick durchlesen und ergänzen. Es fehlen noch: überwachter Start mit Taster, einkanalige Abschaltung der Motoren und getrennte Bestandsführung in CSV-Datei und SPS.}
-% INHALT:  - offene Punkte und Ideen für die T3200 / Nachfolger
-%            (z. B. Risikobeurteilung, Ziffernfilter/alphanumerische Codes, CSV-Lock, Datenbank)
-%          - aus Interview: Python-Anwendung vom Laptop auf feste Plattform verlagern (PC am Gestell
-%            oder Anbindung direkt in der SPS) → mögliches Thema für die T3200
-% UMFANG:  ca. 1 Seite
-%          - in Kapitel 4 angekündigt und hier noch aufzugreifen: überwachter Start mit Taster,
-%            einkanalige Abschaltung der Motoren
-%          - in Kapitel 5 angekündigt und hier noch aufzugreifen: getrennte Bestandsführung (CSV und SPS)
 
-Der wichtigste nächste Schritt ist ein vollständiges Auftragsmanagement. Bereits Schaal und Zorko nennen es im Ausblick ihrer ersten Studienarbeit als Ziel \cite{schaal_zorko_t3100}. Mit dem QR-Code-Scanner lassen sich inzwischen einzelne Auslageraufträge auslösen. Eine Verwaltung, in der mehrere Aufträge gesammelt werden, fehlt jedoch noch.
+Nach einem erkannten Verbindungsabbruch wartet das Python-Programm 2\,s bis zum nächsten Verbindungsversuch (vgl. Abschnitt~\ref{sec:qr_python}). Die tatsächliche Ausfallzeit hängt auch davon ab, wann das Programm die Unterbrechung erkennt. In einem gezielten Versuch sollte daher geprüft werden, wann das Programm nach dem Wiederanschließen der Netzwerkleitung am Konverter erneut Daten empfängt und ob der nächste gültige Scan ohne manuellen Neustart genau einen Auftrag auslöst.
 
-Künftig sollen Aufträge zum Einlagern, Auslagern und Umlagern in einer Liste gespeichert und nacheinander ausgeführt werden. Ist ein Auftrag abgeschlossen, startet die Anlage selbstständig den nächsten. Am HMI könnten die offenen Aufträge angezeigt, in ihrer Reihenfolge geändert oder gelöscht werden. Das Auftragsmanagement wird in der folgenden Studienarbeit umgesetzt. Die in dieser Arbeit geschaffene Anbindung des Scanners über das Netzwerk bildet dafür eine Grundlage.
+Für die nächste Studienarbeit ist ein Auftragsmanagement vorgesehen, wie es bereits Schaal und Zorko vorgeschlagen haben \cite{schaal_zorko_t3100}. Die Anlage soll Ein-, Aus- und Umlageraufträge aus einer gemeinsamen Warteschlange der Reihe nach abarbeiten. Am HMI ließen sich offene Aufträge anzeigen, in ihrer Reihenfolge ändern oder löschen.
 
-Weitere Verbesserungen betreffen das Sicherheitsrelais. Am PILZ PNOZ~s4 sind der Hilfskontakt 41/42 und der Halbleiterausgang Y32 bislang ungenutzt (vgl. Abschnitt~\ref{sec:pnoz_pruefung}). Beide sind für Meldungen vorgesehen. In einem Folgeprojekt könnte einer dieser Ausgänge mit einem digitalen Eingang der SPS verbunden werden. Die Steuerung würde dann erkennen, ob das Sicherheitsrelais ausgelöst hat. Bisher erhält sie darüber keine Rückmeldung.
+Vor jeder Fahrt müssen die aktuellen Belegungsdaten vorliegen. Wird Material eingelagert, während das Python-Programm nicht läuft, erfasst nur die SPS die neue Belegung. Die CSV-Datei auf dem Rechner bleibt unverändert. Beim nächsten Scan kann das Programm dem Material deshalb einen falschen Lagerplatz zuordnen. Für die Auftragsverwaltung ist festzulegen, welches System den verbindlichen Bestand führt und wie die Daten nach einem Ausfall abgeglichen werden.
 
-Mit dieser Information ließe sich der Zustand des Not-Halts am HMI anzeigen, was die Fehlersuche erleichtert. Außerdem könnte das SPS-Programm gezielt auf einen Not-Halt reagieren und zum Beispiel den laufenden Auftrag geordnet abbrechen. Die Meldeausgänge dürfen dabei nur zur Information dienen. Die sichere Abschaltung muss weiterhin über die Sicherheitskontakte erfolgen.
+Der offene Bauteilträger erfüllt weiterhin nicht die Vorgabe von PILZ, das Relais in einem Schaltschrank mit mindestens der Schutzart IP54 einzubauen. Für die Auslegung der Schutzbeschaltung und die Prüfung der Absicherung sind die Kenndaten der Motoren und des Magnetventils zu ermitteln \cite[S.~11--12]{pilz_pnoz_s4_grundlagen}. Eine Risikobeurteilung sollte klären, ob die Abschaltung über einen einzigen Sicherheitskontakt je Motor ausreicht und ob ein überwachter Start mit separatem Taster erforderlich ist.
 
-Eine weitere Verbesserung betrifft den Schutz der Sicherheitskontakte. Die Betriebsanleitung fordert für induktive Lasten eine geeignete Schutzbeschaltung \cite{pilz_pnoz_s4_grundlagen}, die an der Anlage bisher fehlt. In einem Folgeprojekt sollte sie für die beiden Motoren und das Druckluftventil nachgerüstet werden. Sie begrenzt die Spannungsspitzen beim Abschalten und verringert so den Verschleiß der Kontakte. Zusätzlich sollte geprüft werden, ob vor den Kontakten eine passende Sicherung vorhanden ist. Für die Auslegung müssen zuerst die Nennströme der Motoren ermittelt werden.
+Bei einem Not-Halt während der Fahrt sollte die Auftragsverwaltung den laufenden Auftrag als unterbrochen kennzeichnen. Über den Hilfskontakt 41/42 oder den Halbleiterausgang Y32 könnte die SPS den Schaltzustand des Relais erfassen und am HMI anzeigen \cite[S.~12]{pilz_pnoz_s4_grundlagen}. Die sichere Abschaltung bleibt Aufgabe der Sicherheitskontakte. Vor der Freigabe des nächsten Auftrags wäre zu klären, ob das Lagergut bereits übergeben wurde und welcher Lagerplatz tatsächlich belegt ist.
