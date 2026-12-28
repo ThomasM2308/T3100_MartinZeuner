@@ -1,0 +1,83 @@
+% Quelltext der Abbildung "Verschaltung des Sicherheitsrelais" (eigene Darstellung).
+% Inhalt wie im Verschaltungsplan pnoz_anschlussplan.png, Kontakte im spannungslosen Zustand.
+% Neu erzeugen im Ordner images mit: pdflatex pnoz_verschaltung.tex
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[font=\small, line cap=round, line join=round,
+  leitung/.style={thick},
+  sicher/.style={thick, red!65!black},
+  geraet/.style={draw, thick, rounded corners=2pt, fill=blue!7, minimum width=1.95cm, minimum height=1.15cm, align=center, inner sep=2pt},
+  klemme/.style={circle, draw, thick, fill=white, inner sep=0pt, minimum size=5pt},
+  kl/.style={font=\footnotesize\bfseries, inner sep=2pt},
+  frei/.style={font=\footnotesize, align=center, text=black!65}]
+
+  % Versorgungsschienen
+  \draw[very thick, orange!85!black] (3.6,8.1) -- (13.3,8.1);
+  \node[left, font=\bfseries] at (3.6,8.1) {+24 V};
+  \draw[very thick, blue!65!black] (3.6,-3.1) -- (13.3,-3.1);
+  \node[left, font=\bfseries] at (3.6,-3.1) {0 V};
+
+  % Sicherheitsrelais
+  \draw[thick, rounded corners=3pt, fill=red!8, draw=red!65!black] (3.2,0) rectangle (15.1,5.2);
+  \node[align=center] at (4.55,2.6) {\textbf{PILZ}\\\textbf{PNOZ s4}};
+
+  % Not-Halt-Taster
+  \draw[thick, rounded corners=2pt, fill=red!8, draw=red!65!black] (-1.9,1.35) rectangle (1.5,5.2);
+  \node[font=\bfseries] at (-0.2,4.88) {Not-Halt-Taster};
+  % Kanal 2 oben, Kanal 1 unten (Oeffner)
+  \foreach \o/\u/\k in {4.4/3.4/2, 2.7/1.7/1}{
+    \draw[sicher] (3.2,\o) -- (0.0,\o) -- (0.0,\o-0.22) -- ++(0.17,0);
+    \draw[sicher] (3.2,\u) -- (0.0,\u) -- (0.0,\u+0.2) -- (0.12,\o-0.14);
+    \node[font=\footnotesize] at (0.82,{(\o+\u)/2}) {Kanal \k};
+    \draw[dashed, thick] (-0.85,{(\o+\u)/2}) -- (0.04,{(\o+\u)/2});}
+  \draw[thick] (-0.85,2.2) -- (-0.85,3.9);
+  \draw[thick] (-1.3,3.05) -- (-0.85,3.05);
+  \draw[thick, fill=red!75!black] (-1.3,2.65) -- (-1.3,3.45) to[out=180,in=180,looseness=1.1] cycle;
+
+  % Bruecke S12-S34
+  \draw[sicher] (2.35,1.7) -- (2.35,0.7) -- (3.2,0.7);
+  \fill[red!65!black] (2.35,1.7) circle (2pt);
+  \node[left, font=\footnotesize, align=right] at (2.3,0.75) {Brücke\\(autom. Start)};
+
+  % Klemmen links
+  \foreach \y/\n in {4.4/S21,3.4/S22,2.7/S11,1.7/S12,0.7/S34}{
+    \node[klemme] at (3.2,\y) {}; \node[kl, right] at (3.27,\y) {\n};}
+
+  % Versorgung A1/A2
+  \draw[leitung] (4.55,8.1) -- (4.55,5.2); \draw[leitung] (4.55,0) -- (4.55,-3.1);
+  \fill (4.55,8.1) circle (2pt); \fill (4.55,-3.1) circle (2pt);
+
+  % Kontakte
+  \draw[dashed, thick] (5.45,2.6) -- (12.98,2.6);
+  \foreach \x in {6.7,8.95,11.2}{
+    \draw[leitung] (\x,5.2) -- (\x,3.1); \draw[leitung] (\x,0) -- (\x,2.1) -- (\x-0.42,3.0);}
+  \draw[leitung] (13.1,5.2) -- (13.1,3.0) -- (13.28,3.0); \draw[leitung] (13.1,0) -- (13.1,2.1) -- (13.24,3.12);
+  \foreach \x in {7.82,10.07}{\node[font=\footnotesize, align=center] at (\x,3.95) {Sicherheits-\\kontakt};}
+  \node[font=\footnotesize, align=center] at (5.6,3.95) {Sicherheits-\\kontakt};
+  \node[font=\footnotesize, align=center] at (12.35,3.95) {Hilfs-\\kontakt};
+
+  % Zuleitungen oben
+  \node[geraet] (k1) at (6.7,6.65) {Koppelrelais\\horizontal};
+  \node[geraet] (k2) at (8.95,6.65) {Koppelrelais\\vertikal};
+  \draw[leitung] (k1) -- (6.7,5.2); \draw[leitung] (k2) -- (8.95,5.2);
+  \foreach \x in {11.2,13.1}{\draw[leitung] (\x,8.1) -- (\x,5.2); \fill (\x,8.1) circle (2pt);}
+
+  % Abgaenge unten
+  \node[geraet] (m1) at (6.7,-1.5) {Motor\\horizontal};
+  \node[geraet] (m2) at (8.95,-1.5) {Motor\\vertikal};
+  \node[geraet] (v) at (11.2,-1.5) {Druckluft-\\ventil};
+  \draw[leitung] (6.7,0) -- (m1); \draw[leitung] (8.95,0) -- (m2); \draw[leitung] (11.2,0) -- (v);
+  \draw[leitung] (v) -- (11.2,-3.1); \fill (11.2,-3.1) circle (2pt);
+  \draw[leitung] (13.1,0) -- (13.1,-0.55); \draw[leitung] (14.4,0) -- (14.4,-0.55);
+  \node[frei] at (13.75,-1.0) {nicht belegt};
+
+  % Klemmen oben/unten
+  \foreach \x/\n in {4.55/A1,6.7/13,8.95/23,11.2/33,13.1/41}{\node[klemme] at (\x,5.2) {}; \node[kl, below right] at (\x,5.17) {\n};}
+  \foreach \x/\n in {4.55/A2,6.7/14,8.95/24,11.2/34,13.1/42,14.4/Y32}{\node[klemme] at (\x,0) {}; \node[kl, above right] at (\x,0.03) {\n};}
+\end{tikzpicture}
+\end{document}

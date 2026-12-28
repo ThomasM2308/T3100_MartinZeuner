@@ -4,6 +4,7 @@
 % =====================================================================================================
 
 \section{Fazit und Ausblick}
+\label{sec:fazit}
 
 \subsection{Fazit}
 % INHALT:  - Ziele aus Kapitel 1.3 einzeln aufgreifen: erreicht / teilweise / nicht – mit Beleg
@@ -17,3 +18,16 @@
 %          - aus Interview: Python-Anwendung vom Laptop auf feste Plattform verlagern (PC am Gestell
 %            oder Anbindung direkt in der SPS) → mögliches Thema für die T3200
 % UMFANG:  ca. 1 Seite
+%          - in Kapitel 4 angekündigt und hier noch aufzugreifen: überwachter Start mit Taster,
+%            einkanalige Abschaltung der Motoren
+%          - in Kapitel 5 angekündigt und hier noch aufzugreifen: getrennte Bestandsführung (CSV und SPS)
+
+Der wichtigste nächste Schritt ist ein vollständiges Auftragsmanagement. Bereits Schaal und Zorko nennen es im Ausblick ihrer ersten Studienarbeit als Ziel \cite{schaal_zorko_t3100}. Mit dem QR-Code-Scanner lassen sich inzwischen einzelne Auslageraufträge auslösen. Eine Verwaltung, in der mehrere Aufträge gesammelt werden, fehlt jedoch noch.
+
+Künftig sollen Aufträge zum Einlagern, Auslagern und Umlagern in einer Liste gespeichert und nacheinander ausgeführt werden. Ist ein Auftrag abgeschlossen, startet die Anlage selbstständig den nächsten. Am HMI könnten die offenen Aufträge angezeigt, in ihrer Reihenfolge geändert oder gelöscht werden. Das Auftragsmanagement wird in der folgenden Studienarbeit umgesetzt. Die in dieser Arbeit geschaffene Anbindung des Scanners über das Netzwerk bildet dafür eine Grundlage.
+
+Weitere Verbesserungen betreffen das Sicherheitsrelais. Am PILZ PNOZ~s4 sind der Hilfskontakt 41/42 und der Halbleiterausgang Y32 bislang ungenutzt (vgl. Abschnitt~\ref{sec:pnoz_pruefung}). Beide sind für Meldungen vorgesehen. In einem Folgeprojekt könnte einer dieser Ausgänge mit einem digitalen Eingang der SPS verbunden werden. Die Steuerung würde dann erkennen, ob das Sicherheitsrelais ausgelöst hat. Bisher erhält sie darüber keine Rückmeldung.
+
+Mit dieser Information ließe sich der Zustand des Not-Halts am HMI anzeigen, was die Fehlersuche erleichtert. Außerdem könnte das SPS-Programm gezielt auf einen Not-Halt reagieren und zum Beispiel den laufenden Auftrag geordnet abbrechen. Die Meldeausgänge dürfen dabei nur zur Information dienen. Die sichere Abschaltung muss weiterhin über die Sicherheitskontakte erfolgen.
+
+Eine weitere Verbesserung betrifft den Schutz der Sicherheitskontakte. Die Betriebsanleitung fordert für induktive Lasten eine geeignete Schutzbeschaltung \cite{pilz_pnoz_s4_grundlagen}, die an der Anlage bisher fehlt. In einem Folgeprojekt sollte sie für die beiden Motoren und das Druckluftventil nachgerüstet werden. Sie begrenzt die Spannungsspitzen beim Abschalten und verringert so den Verschleiß der Kontakte. Zusätzlich sollte geprüft werden, ob vor den Kontakten eine passende Sicherung vorhanden ist. Für die Auslegung müssen zuerst die Nennströme der Motoren ermittelt werden.

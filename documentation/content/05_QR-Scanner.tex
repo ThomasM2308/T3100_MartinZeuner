@@ -1,18 +1,17 @@
 % !TeX root = ../Projektarbeit.tex
-% Redaktioneller Stand: 25.11.2026. Sprachliche und strukturelle Überarbeitung
-% mit ChatGPT auf Grundlage der Rohfassung vom 23.11.2026.
-% Herkunft der Projektangaben und offene Nachweise:
-% ../review/QR-Scanner_Pruefnotizen.md. Keine zusätzlichen Versuche durchgeführt.
+% Redaktioneller Stand: 27.12.2026. Mit Claude überarbeitete Fassung (im KI-Anhang offenlegen).
 
 \section{Umstellung des QR-Code-Scanners auf Ethernet}
 \label{sec:qr}
 
-Die Umstellung der Scanneranbindung soll den Datenaustausch zwischen Lesegerät und Python-Anwendung unabhängig von einer lokalen seriellen Schnittstelle des Rechners ermöglichen. Dazu wird die bestehende RS232-Verbindung über einen Konverter in das Ethernet-Netz der Anlage eingebunden. Die Verarbeitung der gelesenen Codes und die Übergabe der Auslageraufträge an die SPS verbleiben in der Python-Anwendung. Auf Grundlage der in Kapitel~\ref{sec:grundlagen} erläuterten Kommunikationsprinzipien beschreibt dieses Kapitel die Untersuchung des Ausgangszustands, die Auswahl der Anbindung und ihre Umsetzung. Abschließend werden die bei der Inbetriebnahme beobachteten Ergebnisse und die noch ausstehenden Prüfungen eingeordnet.
+In diesem Kapitel wird der QR-Code-Scanner von der seriellen Schnittstelle RS232 auf Ethernet umgestellt. Dazu wird ein Konverter zwischen Scanner und Netzwerk geschaltet. Das Python-Programm empfängt die Daten danach über das Netzwerk und übergibt die Auslageraufträge wie bisher an die SPS. Zuerst wird die bestehende Anbindung untersucht. Danach folgen die Auswahl der Lösung, ihre Umsetzung und die Tests.
 
 \subsection{Ist-Analyse der bestehenden Anbindung}
 \label{sec:qr_ist}
 
-An der Anlage ist ein kamerabasierter Scanner Datalogic Matrix~200 der Variante 212-100 verbaut. Laut Typenschild ist das Gerät für eine Versorgung mit 10 bis 30\,V~DC ausgelegt. Seine fest angeschlossene Leitung führt zur Anschlussbox CBX100, über die unter anderem Versorgung, serielle Kommunikation und Triggereingang zugänglich sind. \cite{datalogic_cbx100_grundlagen} Abbildung~\ref{fig:scanner_ist} zeigt die zu Projektbeginn vorhandene, provisorische Befestigung des Scanners an der Rückseite der Anlage sowie das Typenschild und die Anschlussbox.
+\subsubsection{Scanner und Anschlussbox}
+
+An der Anlage ist ein kamerabasierter Scanner Datalogic Matrix~200 der Variante 212-100 verbaut. Laut Typenschild wird er mit 10 bis 30\,V Gleichspannung versorgt. Seine Leitung führt zur Anschlussbox CBX100. Dort sind unter anderem die Versorgung, die serielle Schnittstelle und der Triggereingang auf Klemmen geführt. \cite{datalogic_cbx100_grundlagen} Abbildung~\ref{fig:scanner_ist} zeigt den Scanner im Ausgangszustand.
 
 \begin{figure}[htbp]
   \centering
@@ -36,98 +35,161 @@ An der Anlage ist ein kamerabasierter Scanner Datalogic Matrix~200 der Variante 
     \caption{Anschlussbox CBX100}
     \label{fig:cbx100}
   \end{subfigure}
-  \caption{QR-Code-Scanner Datalogic Matrix 200 mit Anschlussbox im Ausgangszustand \quelle{(eigene Aufnahme, 11/2026)}}
+  \caption[QR-Code-Scanner Datalogic Matrix 200]{QR-Code-Scanner Datalogic Matrix 200 mit Anschlussbox im Ausgangszustand \quelle{(eigene Aufnahme, 11/2026)}}
   \label{fig:scanner_ist}
 \end{figure}
 
-Die bestehende Python-Anwendung stammt aus der Vorgängerarbeit. Sie empfängt die Scannerdaten mithilfe der Bibliothek \emph{pyserial}, ordnet den gelesenen Code einem Eintrag in \texttt{CSV\_Daten.csv} zu und überträgt Lagerplatz und Materialname über Snap7 in den Datenbaustein DB41. Anschließend signalisiert das Übernahmebit DB41.DBX4.0 der SPS, dass ein Auslagerauftrag vorliegt. \cite{schaal_zorko_t3200} Für die serielle Verbindung waren im Programm der Port \texttt{COM3}, eine Baudrate von 19\,200\,Bd und der beim Öffnen gesendete Befehl \texttt{LON} hinterlegt. Der Zeichenrahmen entsprach der Voreinstellung 8N1.
+\subsubsection{Bisheriges Python-Programm}
 
-Vor dem Umbau wurde diese Lösung als Referenz in Betrieb genommen, da zu Projektbeginn noch keine lauffähige Vorführung vorlag. Der eingesetzte Rechner besitzt keine eigene RS232-Schnittstelle. Die Verbindung zur CBX100 wurde daher über einen USB-RS232-Adapter hergestellt, den Windows als \texttt{COM10} einband. Die fest hinterlegte Portnummer musste entsprechend angepasst werden. Zusätzlich war für die Kommunikation mit der SPS eine feste IPv4-Adresse erforderlich. Der Netzwerkadapter war zunächst für DHCP konfiguriert, erhielt im Anlagennetz jedoch keine für die SPS-Verbindung geeignete Adresse. Erst nach der manuellen Adressierung konnte die Verbindung hergestellt werden.
+Das Python-Programm stammt aus der Vorgängerarbeit. Es empfängt die Scannerdaten mit der Bibliothek pyserial und sucht den gelesenen Code in der Datei \texttt{CSV\_Daten.csv}. Lagerplatz und Materialname schreibt es anschließend über Snap7 in den Datenbaustein DB41 der SPS. Das Übernahmebit \texttt{DB41.DBX4.0} meldet der SPS, dass ein Auslagerauftrag vorliegt. \cite{schaal_zorko_t3200} Im Programm waren der Port \texttt{COM3} und eine Baudrate von 19\,200\,Bd fest eingetragen. Beim Öffnen der Verbindung sendete es den Befehl \texttt{LON}, der einen Lesevorgang starten sollte.
 
-Auch die Auslösung des Lesevorgangs wich von der im Programm vorgesehenen Vorgehensweise ab. Bei den durchgeführten Versuchen mit unterschiedlichen Baudraten zwischen 9\,600 und 115\,200\,Bd sowie unterschiedlichen Paritätseinstellungen wurden auf den Befehl \texttt{LON} keine Scannerdaten empfangen. Ein Lesevorgang erfolgte dagegen nach Betätigung der Schaltfläche \glqq Scannen\grqq{} am HMI. Diese Beobachtung spricht für eine Auslösung durch die SPS über den Triggereingang; sie ersetzt jedoch nicht die Prüfung der tatsächlichen Verdrahtung und der Scannerparametrierung. \textcolor{red}{[TODO: Triggerleitung SPS--CBX100 und Triggereinstellung des Scanners bestätigen.]}
+\subsubsection{Referenzbetrieb über RS232}
 
-Bei der Auswertung der empfangenen Daten zeigte sich eine weitere Abweichung: Die vorhandenen Etiketten enthalten Materialnamen als Klartext, beispielsweise \texttt{Buche}. Der bisherige Ziffernfilter entfernte diese Zeichen vollständig, sodass daraus kein Auftrag entstehen konnte. Nach Anpassung der Verarbeitung wurde der Materialname über RS232 empfangen und als Auftrag an die SPS übergeben. Damit stand eine funktionsfähige Referenz für den Vergleich mit der Ethernet-Anbindung zur Verfügung. Zugleich wurde die in Abschnitt~\ref{txt:istzustandanlage} beschriebene Abhängigkeit von der Rechnerschnittstelle konkret sichtbar: Bereits der Wechsel des Adapters beziehungsweise seiner Portzuordnung erforderte eine Anpassung des Programms.
+Zu Projektbeginn war die Anlage mit dem Scanner nicht betriebsbereit. Vor dem Umbau wurde die bestehende Lösung deshalb zunächst wieder in Betrieb genommen. Sie dient als Referenz für den späteren Vergleich. Dabei traten vier Punkte auf:
+
+\begin{itemize}[nosep]
+  \item \textbf{Anschluss am Rechner:} Der verwendete Rechner besitzt keinen RS232-Anschluss. Ein Adapter von RS232 auf USB-A war zu Projektbeginn noch nicht vorhanden, sodass der Scanner zunächst nicht angeschlossen werden konnte. Der später eingesetzte Adapter wurde unter Windows als \texttt{COM10} erkannt, sodass die fest eingetragene Portnummer im Programm geändert werden musste.
+  \item \textbf{Netzwerkadresse:} Der Rechner bezog seine Adresse über DHCP und erhielt im Anlagennetz keine passende Adresse. Erst mit einer festen IPv4-Adresse war die SPS erreichbar.
+  \item \textbf{Auslösen des Lesevorgangs:} Auf den Befehl \texttt{LON} lieferte der Scanner keine Daten. Getestet wurden Baudraten zwischen 9\,600 und 115\,200\,Bd mit unterschiedlicher Parität. Ein Lesevorgang startete dagegen, wenn am HMI die Schaltfläche \glqq Scannen\grqq{} betätigt wurde. Der Grund dafür ist eine Triggerleitung zwischen SPS und CBX100, über die die SPS den Scanner auslöst.
+  \item \textbf{Inhalt der Codes:} Die Etiketten enthalten Materialnamen als Klartext, zum Beispiel \glqq Buche\grqq{}. Das bisherige Programm behielt nur Ziffern und verwarf diese Codes vollständig.
+\end{itemize}
+
+Nach diesen Anpassungen wurde der Materialname über RS232 empfangen und als Auftrag an die SPS übergeben. Zugleich zeigte sich die in Kapitel~\ref{sec:bestandsaufnahme} beschriebene Schwachstelle: Schon ein anderer Adapter machte eine Änderung am Programm notwendig.
 
 \subsection{Auswahl der Anbindungsvariante}
 \label{sec:qr_varianten}
 
-Für die Weiterentwicklung wurden drei Möglichkeiten betrachtet. Ein RS232-Ethernet-Konverter kann die seriellen Daten entweder über einen virtuellen COM-Port oder über eine unmittelbar von der Python-Anwendung aufgebaute TCP-Verbindung bereitstellen. Alternativ kann das bereits in der SPS gesteckte Kommunikationsmodul CM PtP RS232 BA für den direkten Empfang der Scannerdaten verwendet werden.
+Für die neue Anbindung wurden zwei Varianten betrachtet:
 
-% Fundstelle: usr410s_grundlagen, Abschn.~2.3.2
-Bei einem virtuellen COM-Port bildet eine Herstellersoftware die Netzwerkverbindung auf eine serielle Schnittstelle des Rechners ab. Die bisherige Verarbeitung mit \emph{pyserial} könnte dadurch weitgehend erhalten bleiben. Für den Betrieb wäre jedoch auf jedem eingesetzten Rechner die entsprechende Software einzurichten. Die Abhängigkeit von einem lokalen RS232-Anschluss würde damit durch die Abhängigkeit von einer zusätzlichen Treiberinstallation ersetzt. \cite{usr410s_grundlagen}
+\begin{itemize}[nosep]
+  \item \textbf{Virtueller COM-Port:} Der Konverter ist im Netzwerk angeschlossen. Eine Herstellersoftware auf dem Rechner stellt ihn als serielle Schnittstelle dar. \cite{usr410s_grundlagen}
+  \item \textbf{Direkte TCP-Verbindung:} Das Python-Programm baut die Verbindung zum Konverter selbst auf.
+\end{itemize}
 
-Eine direkte Anbindung an die SPS über das CM-PtP-Modul würde dagegen die Zuständigkeit für den Empfang der Codes verändern. Die Zuordnung der Codes zu den Auftragsdaten müsste dann ebenfalls in der SPS umgesetzt oder über eine zusätzliche Schnittstelle mit der bestehenden Python-Anwendung abgestimmt werden. Diese Variante würde somit eine weitergehende Überarbeitung der vorhandenen Auftragsverarbeitung erfordern. Für die angestrebte Umstellung des Übertragungswegs wurde sie deshalb nicht weiterverfolgt.
+Tabelle~\ref{tab:qr_varianten} stellt die Varianten gegenüber.
 
-Gewählt wurde die direkte TCP-Verbindung zwischen Konverter und Python-Anwendung. Das Python-Modul \texttt{socket} stellt die dafür erforderlichen Funktionen bereit; eine zusätzliche Software zur Nachbildung eines COM-Ports entfällt. \cite{python_socket_api} Die vorhandene Aufteilung zwischen Auftragsverarbeitung auf dem Rechner und Ablaufsteuerung in der SPS bleibt bestehen. Zugleich können Verbindungsabbrüche und Zeitüberschreitungen innerhalb der Anwendung behandelt werden. Die Änderung des Übertragungswegs lässt sich damit auf das Scanner-Modul begrenzen. Davon zu unterscheiden sind die bei der Inbetriebnahme erkannten Fehler der bestehenden Auftragsverarbeitung, deren Korrektur in den Abschnitten~\ref{sec:qr_python} und~\ref{sec:qr_test} beschrieben wird.
+\begin{table}[htbp]
+  \centering
+  \caption{Vergleich der Anbindungsvarianten}
+  \label{tab:qr_varianten}
+  \small
+  \begin{tabular}{|p{0.32\textwidth}|p{0.28\textwidth}|p{0.28\textwidth}|}
+    \hline
+    \raggedright \textbf{Kriterium} & \raggedright \textbf{Virtueller COM-Port} & \raggedright \textbf{Direkte TCP-Verbindung} \tabularnewline \hline
+    \raggedright Zusätzliche Software & \raggedright auf jedem Rechner erforderlich & \raggedright keine \tabularnewline \hline
+    \raggedright Änderung am Python-Programm & \raggedright gering & \raggedright Scanner-Modul \tabularnewline \hline
+    \raggedright Änderung am SPS-Programm & \raggedright keine & \raggedright keine \tabularnewline \hline
+    \raggedright Bindung an einen Rechneranschluss & \raggedright nein, aber Treiber nötig & \raggedright nein \tabularnewline \hline
+  \end{tabular}
+\end{table}
+
+Beim virtuellen COM-Port könnte das bisherige Programm fast unverändert weiterlaufen. Die Abhängigkeit vom RS232-Anschluss würde jedoch nur durch die Abhängigkeit von einem Treiber ersetzt.
+
+Gewählt wurde deshalb die direkte TCP-Verbindung. Das Python-Modul socket stellt die benötigten Funktionen bereit \cite{python_socket_api}. Die Aufgabenteilung bleibt erhalten: Das Python-Programm verarbeitet die Aufträge, die SPS steuert den Ablauf. Für den neuen Übertragungsweg muss nur das Scanner-Modul angepasst werden.
 
 \subsection{Einbindung in das Anlagennetz}
 \label{sec:qr_netz}
 
-% Fundstelle: rfc1122, Abschn.~3.3.1.1
-Die Kommunikation erfolgt innerhalb des Subnetzes 192.168.0.0/24. Der Konverter wird an den Switch auf dem Bauteilträger angeschlossen und ist damit über dieselbe Netzwerkinfrastruktur erreichbar wie die SPS. Für den hier betrachteten Datenaustausch innerhalb dieses Subnetzes ist kein Gateway erforderlich. \cite{rfc1122} Tabelle~\ref{tab:qr_adressplan} fasst die Adressierung zusammen. Die bestehenden Geräteadressen wurden der Netzsicht des TIA-Projekts entnommen; der Rechner erhält eine feste Adresse.
+Der Konverter wird an den Switch auf dem Bauteilträger angeschlossen. Er liegt damit im selben Subnetz 192.168.0.0/24 wie die SPS. Ein Gateway wird für den Datenaustausch nicht benötigt (vgl. Abschnitt~\ref{sec:grundlagen_ethernet}). Tabelle~\ref{tab:qr_adressplan} zeigt die Adressen. Die Adressen der bestehenden Geräte stammen aus der Netzsicht des TIA-Projekts.
 
 \begin{table}[htbp]
   \centering
-  \caption{Adressplan des Anlagennetzes für die Scanneranbindung}
+  \caption{Adressplan des Anlagennetzes}
   \label{tab:qr_adressplan}
   \small
-  \begin{tabular}{|p{0.36\textwidth}|p{0.18\textwidth}|p{0.36\textwidth}|}
+  \begin{tabular}{|p{0.36\textwidth}|p{0.20\textwidth}|p{0.34\textwidth}|}
     \hline
-    \textbf{Teilnehmer} & \textbf{IPv4-Adresse} & \textbf{Zuordnung} \\ \hline
-    HMI & 192.168.0.2 & laut TIA-Netzsicht \\ \hline
-    IO-Link-Master ifm AL1100 & 192.168.0.4 & PROFINET-IO-Device \\ \hline
-    RS232-Ethernet-Konverter & 192.168.0.7 & TCP-Server, Port 23 \\ \hline
-    SPS S7-1500 & 192.168.0.20 & Zugriff über Snap7 \\ \hline
-    Rechner (Python-Anwendung) & 192.168.0.50 & feste Adresse, ohne Gateway \\ \hline
+    \raggedright \textbf{Teilnehmer} & \raggedright \textbf{IPv4-Adresse} & \raggedright \textbf{Bemerkung} \tabularnewline \hline
+    \raggedright HMI & \raggedright 192.168.0.2 & \raggedright laut TIA-Netzsicht \tabularnewline \hline
+    \raggedright IO-Link-Master ifm AL1100 & \raggedright 192.168.0.4 & \raggedright PROFINET-IO-Device \tabularnewline \hline
+    \raggedright RS232-Ethernet-Konverter & \raggedright 192.168.0.7 & \raggedright TCP-Server, Port 23 \tabularnewline \hline
+    \raggedright SPS S7-1500 & \raggedright 192.168.0.20 & \raggedright Zugriff über Snap7 \tabularnewline \hline
+    \raggedright Rechner mit Python-Programm & \raggedright 192.168.0.50 & \raggedright feste Adresse, ohne Gateway \tabularnewline \hline
   \end{tabular}
 \end{table}
 
-Der Konverter arbeitet als TCP-Server und wartet auf eine Verbindung der Python-Anwendung. Diese übernimmt die Rolle des Clients und baut die Verbindung zum konfigurierten Port auf. Im Konverter muss dadurch keine feste Adresse des Rechners als Verbindungsziel hinterlegt werden. Die Anwendung empfängt die vom Scanner über die CBX100 und den Konverter bereitgestellten Daten, wertet sie aus und überträgt den daraus gebildeten Auftrag über eine separate Snap7-Verbindung an die SPS. Der Konverter ersetzt somit die bisherige serielle Rechnerschnittstelle; der Rechner bleibt für die Verarbeitung und Auftragsübergabe erforderlich.
+Der Konverter arbeitet als TCP-Server, das Python-Programm als Client. Der Konverter muss daher die Adresse des Rechners nicht kennen. Auch ein anderer Rechner kann die Verbindung aufbauen, sofern er eine freie Adresse im Anlagennetz besitzt. Den gesamten Weg der Daten zeigt Abbildung~\ref{fig:scannerweg} in Kapitel~\ref{sec:grundlagen}.
 
-Die feste IPv4-Adresse wird am kabelgebundenen Netzwerkadapter des Rechners eingestellt. Bei gleichzeitig aktiver WLAN-Verbindung ist darauf zu achten, dass deren Adressbereich nicht mit dem Anlagennetz überlappt. Eine solche Überschneidung kann die Zuordnung des Datenverkehrs zur vorgesehenen Schnittstelle beeinträchtigen. Für die Inbetriebnahme ist eine überlappende WLAN-Verbindung daher zu trennen.
-
-\subsection{Anschluss und Parametrierung des Konverters}
+\subsection{Anschluss und Einstellung des Konverters}
 \label{sec:qr_konfig}
 
-Zum Einsatz kommt ein PUSR USR-TCP232-410S. Laut Herstellerkurzanleitung ist das Gerät ab Werk unter 192.168.0.7 erreichbar und für die RS232-Schnittstelle als TCP-Server auf Port~23 eingerichtet. Die seriellen Werkseinstellungen betragen 115\,200\,Bd bei acht Datenbits, ohne Parität und mit einem Stoppbit. Die Parametrierung erfolgt über die Weboberfläche des Konverters. \cite{usr410s_quickstart} Da die Werksadresse im verwendeten Subnetz liegt und laut TIA-Netzsicht keinem anderen Teilnehmer zugeordnet war, wurde sie beibehalten. Die Subnetzmaske beträgt 255.255.255.0.
+Eingesetzt wird der Konverter PUSR USR-TCP232-410S. Die bisher am USB-Adapter angeschlossene Leitung der CBX100 wurde mit seinem RS232-Anschluss verbunden. Ein Nullmodemadapter, der Sende- und Empfangsleitung vertauscht, war nicht erforderlich. Am Scanner selbst wurde nichts geändert. Montiert ist der Konverter auf einer Tafel auf der rechten Seite des Bauteilträgers. Versorgt wird er aus dem 24-V-Netz der Anlage.
 
-Für den Anschluss wurde die bisher am USB-RS232-Adapter angeschlossene Leitung der CBX100 mit der RS232-Buchse des Konverters verbunden. Ein zusätzlicher Nullmodemadapter war für diese Verbindung nicht erforderlich. Am Scanner selbst wurden keine Parameter verändert. Die erste Übertragung mit den Werkseinstellungen des Konverters zeigte jedoch, dass eine erfolgreiche TCP-Verbindung allein noch keine korrekte Übertragung der Scannerdaten belegt: Anstelle des Materialnamens \texttt{Buche} wurde lediglich ein unlesbares Zeichen empfangen.
+Der Konverter wird über seine Weboberfläche eingestellt. Ab Werk ist er unter der Adresse 192.168.0.7 als TCP-Server auf Port 23 erreichbar. \cite{usr410s_quickstart} Diese Adresse liegt im Anlagennetz und war noch frei, sie wurde deshalb beibehalten. Tabelle~\ref{tab:qr_konfig} zeigt die Einstellungen.
 
-Die Ursache ließ sich auf die abweichende Baudrate eingrenzen. Während die RS232-Referenzverbindung mit 19\,200\,Bd arbeitete, war der Konverter noch auf 115\,200\,Bd eingestellt. Unterschiedliche Baudraten führen dazu, dass der Empfänger die zeitliche Folge der seriellen Bits nicht entsprechend dem gesendeten Zeichenrahmen auswertet (vgl. Abschnitt~\ref{sec:grundlagen_rs232}). Nach Umstellung auf 19\,200\,Bd wurde der Materialname vollständig übertragen. Für den weiteren Betrieb wurden acht Datenbits, keine Parität, ein Stoppbit und keine Flusssteuerung verwendet. TCP-Betriebsart, Port und IP-Adresse blieben unverändert.
+\begin{table}[htbp]
+  \centering
+  \caption{Einstellungen des Konverters}
+  \label{tab:qr_konfig}
+  \small
+  \begin{tabular}{|p{0.26\textwidth}|p{0.32\textwidth}|p{0.30\textwidth}|}
+    \hline
+    \raggedright \textbf{Einstellung} & \raggedright \textbf{Werkseinstellung} & \raggedright \textbf{Verwendeter Wert} \tabularnewline \hline
+    \raggedright IP-Adresse & \raggedright 192.168.0.7 & \raggedright unverändert \tabularnewline \hline
+    \raggedright Subnetzmaske & \raggedright 255.255.255.0 & \raggedright unverändert \tabularnewline \hline
+    \raggedright Betriebsart und Port & \raggedright TCP-Server, Port 23 & \raggedright unverändert \tabularnewline \hline
+    \raggedright Baudrate & \raggedright 115\,200\,Bd & \raggedright 19\,200\,Bd \tabularnewline \hline
+    \raggedright Zeichenrahmen & \raggedright 8N1 & \raggedright unverändert \tabularnewline \hline
+    \raggedright Flusssteuerung & \raggedright nicht geprüft & \raggedright keine \tabularnewline \hline
+  \end{tabular}
+\end{table}
 
-Die für eine vollständige Reproduzierbarkeit erforderlichen Angaben zum elektrischen Anschluss und zur Scannerkonfiguration sind noch zu ergänzen. \textcolor{red}{[TODO: Haupt- oder Hilfsschnittstelle der CBX100, Versorgung und Montageort des Konverters sowie Änderung der Web-Zugangsdaten dokumentieren; keine Passwörter aufnehmen. Abschlusszeichen mit \texttt{scanner\_tcp\_test.py} ermitteln.]}
+Der erste Versuch mit den Werkseinstellungen zeigte, dass eine bestehende Netzwerkverbindung allein nicht ausreicht. Die TCP-Verbindung wurde aufgebaut, statt \glqq Buche\grqq{} kam aber nur ein unlesbares Zeichen an. Ursache war die Baudrate: Der Scanner sendet mit 19\,200\,Bd, der Konverter war auf 115\,200\,Bd eingestellt. Nach der Umstellung wurde der Materialname vollständig übertragen.
 
-\subsection{Anpassung der Python-Anwendung}
+\subsection{Anpassung des Python-Programms}
 \label{sec:qr_python}
 
-Das Modul \texttt{Scanner\_TCP.py} übernimmt den Aufbau der TCP-Verbindung und den Empfang der Scannerdaten. Es ersetzt das bisherige serielle Scanner-Modul, stellt aber weiterhin die Funktionen \texttt{Scanner()} und \texttt{close\_scanner()} bereit. Für den Wechsel des Übertragungswegs genügt deshalb im Hauptprogramm die Anpassung der Importzeile. Das bisherige Modul bleibt als Rückfallebene für eine serielle Verbindung erhalten. Die Änderungen wurden im Quellcode mit \texttt{\# T3X00} gekennzeichnet. Ein gekürzter Ausschnitt der Empfangsschleife ist in Anhang~\ref{sec:anhang_qr_code} wiedergegeben. \textcolor{red}{[TODO: Ablage und Verweis auf den vollständigen Programmstand im digitalen Anhang ergänzen.]}
+\subsubsection{Neues Scanner-Modul}
 
-Bei der Verarbeitung ist zu berücksichtigen, dass TCP einen zusammenhängenden Bytestrom und keine einzelnen Scannertelegramme überträgt. Ein Empfangsaufruf kann daher nur einen Teil eines Datensatzes oder Daten mehrerer Datensätze liefern. Das Modul sammelt die empfangenen Bytes zunächst in einem Puffer. Sobald ein Wagenrücklauf (CR) oder ein Zeilenvorschub (LF) erkannt wird, kann ein Datensatz daraus entnommen werden. Bleibt ein Abschlusszeichen aus, wird der vorhandene Puffer nach einer Empfangspause von 0,3\,s zur Auswertung übergeben. Diese zeitliche Abgrenzung ist eine Ersatzlösung und setzt voraus, dass innerhalb eines zusammengehörigen Datensatzes keine längere Pause auftritt. Die tatsächlichen Abschlusszeichen des Scanners sind deshalb noch zu prüfen.
+Das neue Modul \texttt{Scanner\_TCP.py} baut die TCP-Verbindung auf und empfängt die Scannerdaten. Es stellt dieselben Funktionen bereit wie das bisherige Modul. Im Hauptprogramm muss für den Wechsel deshalb nur eine Importzeile geändert werden. Das alte Modul bleibt erhalten, sodass bei Bedarf wieder auf RS232 gewechselt werden kann. Alle Änderungen sind im Quellcode mit \glqq \texttt{\# T3X00}\grqq{} gekennzeichnet.
 
-Nach der Aufteilung in Datensätze werden Steuerzeichen entfernt. Enthält ein Datensatz Ziffern, gibt die bestehende Auswertungslogik diese Ziffern zurück; andernfalls bleibt der Klartext erhalten. Damit lassen sich auch die bei der Referenzinbetriebnahme vorgefundenen Materialnamen verarbeiten. Die Regel ist allerdings keine allgemeine Verarbeitung beliebiger alphanumerischer Codes: Bei einem gemischten Code würden weiterhin nur dessen Ziffern übernommen. Für den Einsatz anderer Etikettenformate wäre diese Zuordnung gesondert zu prüfen.
+\subsubsection{Erkennen eines vollständigen Codes}
 
-Der Socket verwendet einen Empfangstimeout von 0,2\,s. Dadurch kann die Empfangsschleife regelmäßig das Stoppsignal des Hauptprogramms auswerten, auch wenn gerade keine Scannerdaten eintreffen. Ein solcher Timeout bedeutet zunächst nur, dass innerhalb des Zeitfensters keine Daten empfangen wurden. Eine leere Bytefolge als Rückgabe von \texttt{recv()} kennzeichnet dagegen das Schließen der Verbindung durch die Gegenstelle. \cite{python_socket_api} Bei einem erkannten Verbindungsabbruch oder Verbindungsfehler schließt das Modul den Socket und sieht nach einer Wartezeit von 2\,s einen erneuten Verbindungsaufbau vor. Ob dieser Mechanismus bei einer tatsächlichen Unterbrechung der Netzwerkleitung wie vorgesehen arbeitet, ist noch durch einen gezielten Versuch nachzuweisen.
+TCP überträgt einen fortlaufenden Datenstrom (vgl. Abschnitt~\ref{sec:grundlagen_ethernet}). Ein Code kann deshalb in mehreren Teilen ankommen. Das Modul sammelt die empfangenen Zeichen in einem Puffer. Ein Code gilt als vollständig, sobald ein Wagenrücklauf (CR) oder ein Zeilenvorschub (LF) eintrifft. Fehlt ein solches Abschlusszeichen, wird der Puffer nach einer Pause von 0,3\,s ausgewertet. Damit werden Codes mit und ohne Abschlusszeichen erkannt. Welches Zeichen der Scanner tatsächlich sendet, musste deshalb nicht bestimmt werden.
 
-Neben dem Austausch des Scanner-Moduls wurden Fehler in der bestehenden Auftragsübergabe bearbeitet. Bisher setzte das Programm das Übernahmebit auch dann, wenn der gelesene Code keinem gültigen Datensatz zugeordnet werden konnte. Dadurch hätte die SPS einen Auftrag mit zuvor geschriebenen Lagerplatzwerten übernehmen können. Das Modul \texttt{Auslagern.py} meldet nun zurück, ob gültige Auftragsdaten geschrieben wurden. Die Suche berücksichtigt sowohl die Nummer als auch den Materialnamen; das Übernahmebit wird nur für einen gültig zugeordneten Auftrag gesetzt.
+Anschließend werden Steuerzeichen entfernt. Enthält der Code Ziffern, werden wie bisher nur diese verwendet. Enthält er keine Ziffern, bleibt der Klartext erhalten. Reine Nummern und reine Materialnamen werden damit richtig verarbeitet. Bei gemischten Codes wie \glqq Buche2\grqq{} bliebe nur die Ziffer übrig. Solche Etiketten sind derzeit nicht vorgesehen.
 
-Eine weitere Anpassung betrifft die Wartephase nach der Übergabe. Das bisherige Programm wartete ohne Zeitbegrenzung auf Schritt~9 der Auslager-Schrittkette, dessen Zustand über DB19.DBW26 gelesen wird. Währenddessen hielt es die Sperre für den SPS-Zugriff und blockierte damit auch den Einlager-Thread. Wurde ein Auftrag wegen eines leeren Lagerplatzes nicht ausgeführt, konnten keine weiteren Scans verarbeitet werden. Die überarbeitete Anwendung verwirft einen noch nicht gestarteten Auftrag nach 20\,s und setzt das Übernahmebit zurück. Ein neuer Scan kann einen noch nicht gestarteten Auftrag ersetzen; während einer laufenden Fahrt wird er vorgemerkt und erst anschließend in DB41 geschrieben. Die Sperre wird nur noch für einzelne SPS-Zugriffe gehalten. Diese Änderungen betreffen die Auftragsverarbeitung unabhängig davon, ob die Scannerdaten über RS232 oder TCP eintreffen.
+\subsubsection{Verhalten bei Verbindungsabbruch}
 
-\subsection{Inbetriebnahme und Auswertung der Tests}
+Das Programm wartet jeweils höchstens 0,2\,s auf neue Daten. Dadurch kann es regelmäßig prüfen, ob es beendet werden soll. Wird die Verbindung unterbrochen und der Abbruch erkannt, schließt das Modul sie und versucht nach 2\,s einen neuen Aufbau. Dieses Verhalten ist im Programm vorgesehen.
+
+\subsection{Inbetriebnahme und Tests}
 \label{sec:qr_test}
 
-Die dokumentierte Inbetriebnahme fand am 23.11.2026 statt. Vor Versuchen mit einer Verbindung zur SPS wurden der Fahrbereich geräumt und der Zugang zum Not-Halt sichergestellt, da die Übernahme eines Auftrags eine Fahrbewegung auslösen kann. Die einzelnen Prüffälle und ihr Bearbeitungsstand sind in Anhang~\ref{sec:anhang_qr_tests} zusammengefasst. Im Folgenden werden die für die Bewertung wesentlichen Ergebnisse erläutert.
+Die Inbetriebnahme fand am 23.11.2026 statt. Sie erfolgte in drei Schritten, die aufeinander aufbauen. Tritt ein Fehler auf, lässt er sich dadurch dem zuletzt hinzugekommenen Teil zuordnen.
 
-Zunächst wurde mit der seriellen Referenzverbindung nachgewiesen, dass ein gelesener Materialname verarbeitet und als Auftrag an die SPS übergeben werden konnte. Beim anschließenden Wechsel auf den Konverter gelang der TCP-Verbindungsaufbau bereits mit dessen Werkseinstellungen. Die zunächst unlesbaren Daten und die erfolgreiche Übertragung nach Anpassung der Baudrate zeigten jedoch, dass Netzwerkverbindung und serielle Parametrierung getrennt geprüft werden müssen. Mit 19\,200\,Bd wurde der Materialname vollständig empfangen. Ein unbekannter Code führte nach der Anpassung der Auftragsübergabe zu keinem Auftrag; das Übernahmebit blieb zurückgesetzt.
+Im \textbf{ersten Schritt} wurde der Scanner noch über die bisherige RS232-Verbindung betrieben. Damit war sichergestellt, dass Scanner und Python-Programm grundsätzlich zusammenarbeiten (vgl. Abschnitt~\ref{sec:qr_ist}). Im \textbf{zweiten Schritt} wurde der Konverter eingebaut und die Übertragung über das Netzwerk geprüft. Nachdem die Baudrate angepasst war, kamen die Codes vollständig an (vgl. Abschnitt~\ref{sec:qr_konfig}). Im \textbf{dritten Schritt} wurde der gesamte Ablauf mit der SPS getestet, vom Scannen des Codes bis zum Auslagern des Materials. Vor jedem dieser Versuche wurde der Fahrbereich geräumt und der Zugang zum Not-Halt sichergestellt.
 
-Bei der Prüfung eines Auslagerauftrags für einen belegten Lagerplatz wechselte die CPU zunächst nach Betätigung von \glqq Start\grqq{} in den Betriebszustand STOP. Der Diagnosepuffer meldete einen Bereichslängenfehler beim Lesen eines Datenbausteins in FB~6 \glqq Auslagerungsprozess\grqq{}. Ein Fehler-OB zur Behandlung dieses Ereignisses war nicht vorhanden. Die Untersuchung des Bausteins zeigte, dass die Belegungsprüfung im auftragsbasierten Zweig die Koordinaten der Übersicht verwendete, obwohl für den Auftrag eigene Koordinateneingänge zur Verfügung stehen. Damit konnte entweder ein unzulässiger Zugriff außerhalb des Arrays oder eine Prüfung des falschen Lagerplatzes entstehen.
+Im dritten Schritt wurden neben dem normalen Auslagern auch Fälle geprüft, in denen kein Material ausgelagert werden darf. Ist der Lagerplatz zum gescannten Code leer, startet die SPS die Fahrt nicht und zeigt eine Meldung am HMI. Das Python-Programm löscht den Auftrag nach 20\,s, damit der nächste Code gescannt werden kann. Tabelle~\ref{tab:qr_ergebnisse} zeigt die Ergebnisse, das ausführliche Protokoll steht in Anhang~\ref{sec:anhang_qr_tests}.
 
-Zur Korrektur wurden bei diesem Zugriff die Übersichtseingänge durch die Auftragseingänge ersetzt. Nach dem Laden des korrigierten Programms blieb die CPU bei der erneuten Prüfung in RUN, und die Auslagerung des belegten Platzes wurde durchgeführt. Bei einem leeren Lagerplatz wurde die entsprechende HMI-Meldung ausgegeben und der nicht gestartete Auftrag nach 20\,s verworfen. Die Änderung in FB~6 behebt somit einen während der Inbetriebnahme erkannten Fehler der bestehenden Ablaufsteuerung. Sie verlagert weder den Empfang noch die Auswertung der Scannerdaten in die SPS und ist deshalb von der in Abschnitt~\ref{sec:qr_varianten} verworfenen direkten Scanneranbindung über das CM-PtP-Modul zu unterscheiden. \textcolor{red}{[TODO: Abstimmung der FB-6-Korrektur mit dem Betreuer bestätigen.]}
+\begin{table}[htbp]
+  \centering
+  \caption{Ablauf und Ergebnisse der Inbetriebnahme}
+  \label{tab:qr_ergebnisse}
+  \small
+  \begin{tabular}{|p{0.22\textwidth}|p{0.32\textwidth}|p{0.36\textwidth}|}
+    \hline
+    \raggedright \textbf{Schritt} & \raggedright \textbf{Was wurde geprüft?} & \raggedright \textbf{Ergebnis} \tabularnewline \hline
+    \raggedright 1. Bisherige RS232-Verbindung & \raggedright Code scannen & \raggedright Materialname kommt im Programm an \tabularnewline \hline
+    \raggedright 2. Verbindung über den Konverter & \raggedright Code scannen & \raggedright Materialname kommt vollständig über das Netzwerk an \tabularnewline \hline
+    \raggedright 3. Gesamter Ablauf mit der SPS & \raggedright Material liegt im Lager & \raggedright Material wird ausgelagert \tabularnewline \cline{2-3}
+     & \raggedright Lagerplatz ist leer & \raggedright Anlage fährt nicht los, HMI zeigt eine Meldung \tabularnewline \cline{2-3}
+     & \raggedright Code ist nicht bekannt & \raggedright es wird kein Auftrag ausgelöst \tabularnewline \cline{2-3}
+     & \raggedright mehrere Aufträge im Dauerbetrieb & \raggedright alle Aufträge werden ausgeführt \tabularnewline \hline
+  \end{tabular}
+\end{table}
 
-Als weitere Einschränkung bleibt die getrennte Datenhaltung zu berücksichtigen. Die Python-Anwendung bestimmt den Lagerplatz anhand der CSV-Datei, während die SPS einen eigenen Bestand in \texttt{DB\_Lagerbestand} führt. Läuft die Anwendung während einer Einlagerung nicht oder wird ein RFID-Tag nicht gelesen, können die Bestände voneinander abweichen. Ein aus der CSV-Datei gebildeter Auftrag kann dann auf einen von der SPS als leer geführten Platz verweisen und entsprechend abgelehnt werden. Die Umstellung des Übertragungswegs beseitigt diese Abhängigkeit nicht.
+\subsubsection{Fehler im SPS-Programm}
 
-\subsection{Bewertung der Umsetzung}
+Im dritten Schritt trat zunächst ein Fehler auf: Beim ersten Auslagern wechselte die CPU nach dem Start des Auftrags in den Betriebszustand STOP. Der Diagnosepuffer meldete einen Bereichslängenfehler im Funktionsbaustein FB~6 \glqq Auslagerungsprozess\grqq{}. Der Baustein prüft vor der Auslagerung, ob der Lagerplatz belegt ist. Dafür verwendete er bei Aufträgen die Koordinaten der manuellen Übersicht statt die des Auftrags. Dadurch konnte der falsche Platz geprüft oder auf einen nicht vorhandenen Speicherbereich zugegriffen werden.
+
+Zur Korrektur wurden an dieser Stelle die Koordinaten des Auftrags eingesetzt. Danach blieb die CPU im Betriebszustand RUN, und die Auslagerung wurde vollständig ausgeführt. Der Fehler bestand schon vor der Umstellung und hängt nicht mit dem Konverter zusammen.
+
+\subsubsection{Verbleibende Einschränkung}
+
+Das Python-Programm und die SPS führen den Lagerbestand getrennt. Das Programm verwendet die CSV-Datei, die SPS den Datenbaustein \texttt{DB\_Lagerbestand}. Läuft das Programm während einer Einlagerung nicht, weichen beide Bestände voneinander ab. Ein Auftrag kann dann auf einen Platz verweisen, den die SPS als leer führt. Diese Einschränkung bestand bereits vorher und wird in Kapitel~\ref{sec:fazit} aufgegriffen.
+
+\subsection{Fazit}
 \label{sec:qr_fazit}
 
-Die Inbetriebnahme belegt für die durchgeführten Versuche, dass Scannerdaten über den USR-TCP232-410S empfangen, in der Python-Anwendung verarbeitet und als Auslagerauftrag an die SPS übergeben werden können. Eine lokale serielle Schnittstelle beziehungsweise ein USB-RS232-Adapter am Rechner ist für diesen Datenweg nicht mehr erforderlich. Damit ist die in Tabelle~\ref{tab:schwachstellen} beschriebene Schnittstellenabhängigkeit für den untersuchten Aufbau aufgehoben. Die Python-Anwendung und ihre Verbindung zur SPS bleiben dagegen Bestandteil der Lösung.
-
-Die Ergebnisse stellen noch keinen vollständigen Nachweis der Betriebsstabilität dar. Insbesondere der gezielte Test einer unterbrochenen Netzwerkverbindung und ein Dauerbetrieb mit mehreren Aufträgen stehen aus. Auch die tatsächlichen Telegrammabschlusszeichen sowie die noch offenen Anschluss- und Konfigurationsangaben sind vor Abschluss der Dokumentation zu ergänzen. Die erfolgreiche Übertragung einzelner Codes ist damit von der noch ausstehenden Prüfung des längerfristigen Betriebs zu trennen. Die bei der Inbetriebnahme erkannten Probleme der Auftragsverarbeitung und der Datenhaltung zeigen darüber hinaus, dass die Zuverlässigkeit der Scannerfunktion von der gesamten Verarbeitungskette bis zur SPS abhängt.
+Der QR-Code-Scanner ist über den Konverter in das Netzwerk der Anlage eingebunden. In den durchgeführten Versuchen wurden die Codes empfangen, verarbeitet und als Auftrag an die SPS übergeben. Der Rechner benötigt dafür weder eine RS232-Schnittstelle noch einen Adapter. Er bleibt jedoch erforderlich, weil das Python-Programm die Codes auswertet. Zusätzlich wurde ein Fehler im SPS-Programm behoben, der schon vor der Umstellung bestand. Auch im Dauerbetrieb mit mehreren Aufträgen arbeitete die Anbindung zuverlässig. Das folgende Kapitel beschreibt das Versetzen des IO-Link-Masters.

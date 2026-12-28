@@ -1,99 +1,113 @@
-% =====================================================================================================
-% Kapitel 6: Versetzen des IO-Link-Masters                                      Zielumfang: ca. 4 Seiten
-% Sicherheitshinweis: Umbau nur freigeschaltet und gegen Wiedereinschalten gesichert.
-% =====================================================================================================
+% !TeX root = ../Projektarbeit.tex
+% Redaktioneller Stand: 27.12.2026. Mit Claude überarbeitete Fassung (im KI-Anhang offenlegen).
 
 \section{Versetzen des IO-Link-Masters}
+\label{sec:iolink}
 
-\subsection{Analyse der Ausgangssituation}
-% INHALT:  - aktuelle Position des AL1100 auf der Schleppkette (Foto), Masse von Master + Leitungen
-%            (gewogen oder Datenblatt), Auswirkungen auf Kette und Antrieb
-%          - angeschlossene Devices: Port 1 DTI515, Port 2 OY5100; PROFINET- und Versorgungsleitung
-% QUELLEN: Datenblatt AL1100, Vorgänger-T3100 (Abb. Portbelegung)
-% UMFANG:  ca. 1 Seite
-%
-% MATERIAL AUS DEM INTERVIEW (05.11.2026) – Umbau ist bereits erfolgt, Fotos folgen:
-%   Mechanik Regalbediengerät:
-%   - untere Achse links/rechts (horizontal), mit Schleppkette
-%   - darauf zweite Achse hoch/runter (vertikal); an ihr ist der Druckluftzylinder befestigt
-%     (fährt ein/aus, legt Klotz/Palette ins Fach)
-%   - RFID-Lesekopf vorne am Zylinder (erkennt, welches Material gerade bewegt wird)
-%   Alter Zustand:
-%   - Master saß oben an der Vertikalachse, fuhr also mit der Horizontalachse links/rechts mit
-%   - zusätzliches Gewicht; Leitungen steif und bremsend → Achse fuhr nicht mehr sauber
-%   - IO-Link-Master saß auf der verfahrbaren Einheit (Horizontalachse)
-%   - dadurch liefen alle Leitungen des Masters (Versorgung, Netzwerk, Lichtgitter, RFID) durch die
-%     Schleppkette; später kamen noch die Lichtgitter-Leitungen dazu
-%   - Folge: zu viele Kabel und zu viel Gewicht → Modell konnte nicht mehr sauber verfahren,
-%     obwohl eigentlich nur eine kleine Leitung (RFID) mitfahren muss
-%   Neuer Zustand:
-%   - Master fest montiert nahe den Lichtgittern (genaue Position: TODO, Foto)
-%   TODO: Fotos vom neuen Zustand folgen → Gegenüberstellung vorher/nachher (subfigure)
-%   - nur noch die kleine RFID-Leitung läuft durch die Schleppkette hoch zum Zylinder
-%   Leitungen am Master:
-%   - 1 Leitung mit Y-Aufteilung auf 2 → Lichtgitter (Sender/Empfänger)
-%   - 1 Leitung Versorgungsspannung
-%   - 1 Leitung Netzwerk (PROFINET)
-%   - 1 Leitung RFID-Lesekopf
-%   (Port-Zuordnung prüfen)
-%   - Versorgung und Netzwerk sind getrennte Leitungen (kein PoE)
-%   Ergebnis:
-%   - Umbau abgeschlossen, Anlage funktioniert nach dem Umsetzen weiterhin vollständig
-%   - im TIA-Projekt war keine Änderung nötig (Gerätename/Ports unverändert)
-%   - Testablauf und Datum für 6.4 noch festhalten (TODO)
+Dieses Kapitel beschreibt, wie der IO-Link-Master von der bewegten Einheit an eine feste Stelle versetzt wurde. Ziel ist es, die Schleppkette zu entlasten und die Bewegung der horizontalen Achse zu erleichtern. Zuerst wird die Ausgangssituation untersucht. Danach folgen die Auswahl des Montageorts, der Umbau und der Test.
 
-% --- Abbildungen (Auswahl aus Fotos vom 05.11.2026; im Text mit \ref{} referenzieren) ---
-\begin{figure}[H]
+\subsection{Ausgangssituation}
+
+Der IO-Link-Master ifm AL1100 war oben an der Säule der vertikalen Achse befestigt (vgl. Abbildung~\ref{fig:al1100_position}). Diese Säule steht auf dem Schlitten der horizontalen Achse. Der Master fuhr deshalb bei jeder seitlichen Bewegung mit.
+
+\begin{figure}[htbp]
   \centering
-  \includegraphics[height=0.4\textheight]{images/schleppkette_leitungen.jpg}
-  \caption{Leitungen in der Schleppkette der Horizontalachse \quelle{(eigene Aufnahme, 11/2026)}}
-  \label{fig:schleppkette}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[height=0.4\textheight]{images/iolink_master_position.jpg}
-  \caption{Bisherige Montageposition des IO-Link-Masters AL1100 oben an der Vertikalachse (Zustand vor dem Umbau) \quelle{(eigene Aufnahme, 11/2026)}}
+  \includegraphics[height=0.36\textheight]{images/iolink_master_position.jpg}
+  \caption[Bisherige Position des IO-Link-Masters an der vertikalen Achse, vor dem Umbau]{Bisherige Position des IO-Link-Masters an der vertikalen Achse, vor dem Umbau \quelle{(eigene Aufnahme, 11/2026)}}
   \label{fig:al1100_position}
 \end{figure}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[height=0.4\textheight]{images/iolink_master_al1100.jpg}
-  \caption{IO-Link-Master ifm AL1100 mit belegten Ports (Zustand vor dem Umbau) \quelle{(eigene Aufnahme, 11/2026)}}
-  \label{fig:al1100_detail}
-\end{figure}
+Am Master sind vier Leitungen angeschlossen. Versorgung und Netzwerk sind getrennt ausgeführt. Die Leitung des Lichtgitters teilt sich über einen Y-Verteiler auf Sender und Empfänger auf.
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[height=0.4\textheight]{images/iolink_y_verteiler_lichtgitter.jpg}
-  \caption{Y-Verteiler für Sender und Empfänger des Lichtgitters \quelle{(eigene Aufnahme, 11/2026)}}
-  \label{fig:y_verteiler}
-\end{figure}
+Von den vier angeschlossenen Geräten und Netzen befindet sich nur der RFID-Lesekopf auf der bewegten Einheit. Er sitzt vorne am Druckluftzylinder (vgl. Abbildung~\ref{fig:rfid}). Lichtgitter, Switch und Spannungsversorgung sind dagegen fest montiert. Ihre Leitungen mussten nur deshalb mitbewegt werden, weil der Master selbst mitfuhr.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[height=0.4\textheight]{images/rfid_lesekopf_zylinder.jpg}
-  \caption{RFID-Lesekopf an der Vorderseite des Zylinders \quelle{(eigene Aufnahme, 11/2026)}}
+  \includegraphics[height=0.36\textheight]{images/rfid_lesekopf_zylinder.jpg}
+  \caption[RFID-Lesekopf an der Vorderseite des Zylinders]{RFID-Lesekopf an der Vorderseite des Zylinders \quelle{(eigene Aufnahme, 11/2026)}}
   \label{fig:rfid}
 \end{figure}
 
+Die Anlage wurde in mehreren Studienprojekten nach und nach erweitert. Mit jeder dieser Erweiterungen wurden weitere Leitungen verlegt, zuletzt die des Lichtgitters \cite{schaal_zorko_t3100}. Die Schleppkette war dadurch überfüllt. Leitungen, die keinen Platz mehr fanden, wurden provisorisch neben der Kette verlegt (vgl. Abbildung~\ref{fig:schleppkette}).
+
+Die vielen Leitungen bildeten ein dickes und steifes Bündel, das bei jeder Fahrt mitgezogen und gebogen werden musste. Die horizontale Achse ließ sich deshalb nur noch sehr schwer verfahren. Hinzu kam das Gewicht des Masters von etwa 0,3\,kg \cite{ifm_al1100_datenblatt_2024}, das ebenfalls mitbewegt wurde.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[height=0.36\textheight]{images/schleppkette_leitungen.jpg}
+  \caption[Überfüllte Schleppkette der horizontalen Achse, vor dem Umbau]{Überfüllte Schleppkette der horizontalen Achse, vor dem Umbau \quelle{(eigene Aufnahme, 11/2026)}}
+  \label{fig:schleppkette}
+\end{figure}
+
 \subsection{Auswahl des neuen Montageorts}
-% INHALT:  - Kriterien: feste Position, Leitungslängen zu den Devices (Grenze IO-Link → Quelle),
-%            Zugänglichkeit, Kabelführung durch die Kette
-%          - ggf. Variantenvergleich (Tabelle), Entscheidung mit Begründung
-% UMFANG:  ca. 1 Seite
+
+Der neue Montageort soll folgende Anforderungen erfüllen:
+
+\begin{itemize}[nosep]
+  \item feste Position außerhalb des Fahrbereichs
+  \item möglichst wenige Leitungen in der Schleppkette
+  \item kurze Wege zu Lichtgitter und RFID-Lesekopf, höchstens 20\,m je IO-Link-Leitung \cite{iolink_system_2018}
+  \item guter Zugang zu den Anschlüssen und freie Sicht auf die Anzeigen
+\end{itemize}
+
+Tabelle~\ref{tab:iolink_orte} vergleicht die bisherige Position mit dem neuen Montageort.
+
+\begin{table}[!ht]
+  \centering
+  \caption{Vergleich des bisherigen und des neuen Montageorts}
+  \label{tab:iolink_orte}
+  \small
+  \begin{tabular}{|p{0.32\textwidth}|p{0.27\textwidth}|p{0.29\textwidth}|}
+    \hline
+    \raggedright \textbf{Kriterium} & \raggedright \textbf{Bewegte Einheit (bisher)} & \raggedright \textbf{Prototyp, nahe dem Lichtgitter (neu)} \tabularnewline \hline
+    \raggedright Master bewegt sich mit & \raggedright ja & \raggedright nein \tabularnewline \hline
+    \raggedright Leitungen des Masters in der Schleppkette & \raggedright 3 & \raggedright 1 \tabularnewline \hline
+    \raggedright Weg zum Lichtgitter & \raggedright über die Schleppkette & \raggedright kurz und fest verlegt \tabularnewline \hline
+    \raggedright Weg zu Switch und Versorgung & \raggedright über die Schleppkette & \raggedright fest verlegt \tabularnewline \hline
+  \end{tabular}
+\end{table}
+
+Gewählt wurde ein fester Platz am Prototyp nahe dem Lichtgitter. Dort wird der Master nicht mehr mitbewegt, und die vorhandene Leitung des Lichtgitters kann auf kurzem Weg angeschlossen werden. Durch die Schleppkette muss nur noch die Leitung des RFID-Lesekopfs geführt werden.
 
 \subsection{Umbau}
-% INHALT:  - Vorgehen, neue Leitungsführung (Skizze), Fotos nachher
-%          - PROFINET-Gerätename und Portbelegung unverändert → keine Änderung im TIA-Projekt nötig
-%            (prüfen und so dokumentieren)
-% UMFANG:  ca. 1 Seite
+
+Für den Umbau wurde die Anlage freigeschaltet und gegen Wiedereinschalten gesichert. Anschließend wurde der Master in folgenden Schritten versetzt:
+
+\begin{enumerate}[nosep]
+  \item Die Portbelegung wurde dokumentiert und die Leitungen wurden gekennzeichnet.
+  \item Die Leitungen wurden vom Master gelöst. Versorgungs-, Netzwerk- und Lichtgitterleitung wurden aus der Schleppkette entfernt.
+  \item Der Master wurde am neuen Montageort befestigt.
+  \item Die Leitung des RFID-Lesekopfs wurde durch die Schleppkette zum neuen Montageort geführt.
+  \item Alle Leitungen wurden wieder an denselben Anschlüssen angeschlossen: der RFID-Lesekopf an Port 1, das Lichtgitter an Port 2.
+\end{enumerate}
+
+Die vorhandenen Leitungen reichten für den neuen Montageort aus und mussten nicht verlängert werden.
+
+Tabelle~\ref{tab:iolink_leitungen} zeigt, wie sich die Leitungsführung verändert hat. Vom IO-Link-System läuft nur noch die Leitung des RFID-Lesekopfs durch die Schleppkette.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Leitungen des IO-Link-Masters vor und nach dem Umbau}
+  \label{tab:iolink_leitungen}
+  \small
+  \begin{tabular}{|p{0.30\textwidth}|p{0.30\textwidth}|p{0.30\textwidth}|}
+    \hline
+    \raggedright \textbf{Leitung} & \raggedright \textbf{Vor dem Umbau} & \raggedright \textbf{Nach dem Umbau} \tabularnewline \hline
+    \raggedright Spannungsversorgung & \raggedright durch die Schleppkette & \raggedright fest verlegt \tabularnewline \hline
+    \raggedright Netzwerk (PROFINET) & \raggedright durch die Schleppkette & \raggedright fest verlegt \tabularnewline \hline
+    \raggedright Lichtgitter (Port 2) & \raggedright durch die Schleppkette & \raggedright fest verlegt \tabularnewline \hline
+    \raggedright RFID-Lesekopf (Port 1) & \raggedright auf der bewegten Einheit & \raggedright durch die Schleppkette \tabularnewline \hline
+  \end{tabular}
+\end{table}
+
+Der PROFINET-Gerätename und die Portbelegung blieben unverändert. Im TIA-Projekt war deshalb keine Anpassung notwendig.
 
 \subsection{Inbetriebnahme und Test}
-% INHALT:  - Prüfprotokoll: Master online, Devices erkannt, Prozesswerte RFID/Lichtgitter plausibel,
-%            Fahrt über gesamten Verfahrweg ohne Leitungszug
-% UMFANG:  ca. 0,5 Seiten
+
+Nach dem Umbau wurde die Anlage wieder eingeschaltet und im normalen Betrieb getestet. Die SPS konnte ohne Änderung am Programm wieder auf den IO-Link-Master und die angeschlossenen Geräte zugreifen. Das Ein- und Auslagern funktionierte wie vor dem Umbau.
+
+Besonders wichtig war die Fahrt der horizontalen Achse, da sie durch das steife Leitungsbündel behindert worden war. Mit der entlasteten Schleppkette verfährt sie leichter und leiser als zuvor. Diese Verbesserung beruht auf der Beobachtung im Betrieb. Eine Messung der Antriebskraft oder der Lautstärke wurde nicht durchgeführt.
 
 \subsection{Fazit}
-% INHALT:  Ergebnis bezogen auf Ziel 3, Überleitung zu Kapitel 7
+
+Der IO-Link-Master ist nun fest montiert und muss nicht mehr mitbewegt werden. Von drei Leitungen in der Schleppkette ist nur noch die dünnere Leitung des RFID-Lesekopfs übrig. Die Anlage funktioniert nach dem Umbau weiterhin vollständig, ohne dass das SPS-Programm geändert werden musste. Die horizontale Achse fährt leichter und leiser als vorher. Damit ist die dritte Maßnahme beschrieben. Kapitel~\ref{sec:fazit} fasst die Ergebnisse der Arbeit zusammen und gibt einen Ausblick auf mögliche Erweiterungen.
