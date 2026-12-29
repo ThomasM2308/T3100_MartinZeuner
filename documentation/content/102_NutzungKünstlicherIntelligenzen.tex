@@ -1,47 +1,49 @@
-% Eigene Angaben zur KI-Nutzung, Entwurf vom 28.12.2026.
+% Angaben zur KI-Nutzung, Entwurf vom 29.12.2026.
 % Abbildungsnummern laufen über \ref automatisch mit.
 \section*{Nutzung künstlicher Intelligenzen}
 
-In folgender Tabelle werden verschiedene KI-Werkzeuge und deren Nutzung in Verbindung mit dieser Arbeit beschrieben. Durch den Einsatz dieser KI-Werkzeuge konnte die Arbeitseffizienz gesteigert werden.
+Die Tabelle ordnet den eingesetzten KI-Werkzeugen die jeweiligen Arbeitsschritte zu. Die Angaben zur Dokumentation umfassen auch die Ausarbeitung des Fazits und die Überarbeitung der Kapitel anhand der Versuchsbeobachtungen.
 
 \medskip
 % etwas engerer Zeilenabstand, damit die Tabelle auf eine Seite passt
-{\linespread{1.1}\selectfont
+{\small\linespread{1.1}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
 \noindent
-\begin{tabular}{|p{2.2cm}|p{9.1cm}|p{3.3cm}|}
+\begin{tabular}{|p{0.16\textwidth}|p{0.56\textwidth}|p{0.20\textwidth}|}
   \hline
-  \textbf{Werkzeug} & \textbf{Beschreibung der Nutzung} & \textbf{Arbeitsschritt / Kapitel} \\
+  \raggedright \textbf{Werkzeug} & \raggedright \textbf{Beschreibung der Nutzung} & \raggedright \textbf{Umfang} \tabularnewline
   \hline
   \multicolumn{3}{|l|}{\textbf{Allgemein}} \\
   \hline
-  ChatGPT, Claude, Gemini & Einstieg in neue Themen, Klärung von Verständnisfragen und Rückmeldung zu eigenen Lösungsideen & Gesamte Arbeit \\
+  \raggedright ChatGPT, Claude, Gemini & \raggedright Einstieg in neue Themen, Klärung von Verständnisfragen und Rückmeldung zu eigenen Lösungsideen & \raggedright Gesamte Arbeit \tabularnewline
   \hline
   \multicolumn{3}{|l|}{\textbf{1. Recherche}} \\
   \hline
-  ChatGPT & Suche nach Quellen und Herstellerunterlagen & Kapitel 2 \\
+  \raggedright ChatGPT & \raggedright Recherche und Abgleich von Herstellerunterlagen, Fachliteratur und Protokollspezifikationen mit den technischen Aussagen & \raggedright Kapitel 2 bis 7 \tabularnewline
   \hline
-  Claude & Auswertung von Datenblättern und Betriebsanleitungen & Kapitel 2 bis 6 \\
+  \raggedright Claude & \raggedright Auswertung von Datenblättern und Betriebsanleitungen & \raggedright Kapitel 2 bis 6 \tabularnewline
   \hline
   \multicolumn{3}{|l|}{\textbf{2. Sicherheitsrelais}} \\
   \hline
-  Claude & Auswertung der Betriebsanleitung des Sicherheitsrelais und Erklärung der Anschlüsse & Kapitel 4 \\
+  \raggedright Claude & \raggedright Auswertung der Betriebsanleitung des Sicherheitsrelais und Erklärung der Anschlüsse & \raggedright Kapitel 4 \tabularnewline
   \hline
   \multicolumn{3}{|l|}{\textbf{3. Programmierung der Scanneranbindung in Python}} \\
   \hline
-  ChatGPT & \textbf{Einarbeitung in den Code der Vorgänger:} Erklärung von Aufbau und Funktionen des Programms & Kapitel 5 \\
+  \raggedright ChatGPT & \raggedright Erklärung von Aufbau und Funktionen des Programms der Vorgänger & \raggedright Kapitel 5 \tabularnewline
   \hline
-  ChatGPT, Claude & \textbf{Programmierung:} Empfehlungen, wie die einzelnen Programmteile umgesetzt werden können, und Erklärung der Gründe & Kapitel 5 \\
+  \raggedright ChatGPT, Claude & \raggedright Vorschläge zur Umsetzung einzelner Programmfunktionen und Erläuterung der Lösungswege & \raggedright Kapitel 5 \tabularnewline
   \hline
-  ChatGPT, Claude & \textbf{Inbetriebnahme und Fehlersuche:} Unterstützung beim Eingrenzen und Beheben von Fehlern & Kapitel 5 \\
+  \raggedright ChatGPT, Claude & \raggedright Unterstützung bei der Fehlersuche und der Inbetriebnahme & \raggedright Kapitel 5 \tabularnewline
   \hline
   \multicolumn{3}{|l|}{\textbf{4. Dokumentation}} \\
   \hline
-  ChatGPT & \textbf{Texte:} Ausarbeitung und sprachliche Überarbeitung von Textfassungen & Kapitel 2 und 5 \\
+  \raggedright ChatGPT & \raggedright Ausarbeitung und Überarbeitung der Kapitel, Abgleich der Anforderungen mit den dokumentierten Ergebnissen, Formulierung von Fazit und Ausblick & \raggedright Kapitel 2 bis 7 \tabularnewline
   \hline
-  Claude & \textbf{Texte:} Gliederung, Erstellung von Rohfassungen nach Angaben der Autoren sowie inhaltliche und sprachliche Überarbeitung & Kapitel 2 bis 7 \\
+  \raggedright Claude & \raggedright Gliederung, Erstellung von Rohfassungen nach Angaben der Autoren sowie inhaltliche und sprachliche Überarbeitung & \raggedright Kapitel 2 bis 7 \tabularnewline
   \hline
-  Claude, \mbox{Gemini} & \textbf{Abbildungen:} Erstellung von Abbildungen, unter anderem der Abbildungen \ref{fig:not_halt_kette}, \ref{fig:rs232_ethernet}, \ref{fig:scannerweg} und \ref{fig:pnoz_anschlussplan} & Kapitel 2 und 4 \\
+  \raggedright Claude, \mbox{Gemini} & \raggedright Unterstützung bei der Erstellung von Abbildungen, unter anderem der Abbildungen \ref{fig:not_halt_kette}, \ref{fig:rs232_ethernet}, \ref{fig:scannerweg} und \ref{fig:pnoz_anschlussplan} & \raggedright Kapitel 2 und 4 \tabularnewline
   \hline
-  Claude & \textbf{LaTeX und GitHub:} Bearbeitung und Verwaltung der Dateien, Fehlersuche beim Erzeugen des Dokuments & Gesamte Arbeit \\
+  \raggedright Claude, ChatGPT & \raggedright Bearbeitung der LaTeX-Dateien, Versionsverwaltung mit GitHub und Prüfung des Dokumentsatzes & \raggedright Gesamte Arbeit \tabularnewline
   \hline
 \end{tabular}\par}

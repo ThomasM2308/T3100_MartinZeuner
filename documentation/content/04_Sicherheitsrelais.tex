@@ -1,14 +1,14 @@
 % !TeX root = ../Projektarbeit.tex
-% Redaktioneller Stand: 27.12.2026. Mit Claude überarbeitete Fassung (im KI-Anhang offenlegen).
+% Bearbeitungsstand 29.12.2026. Hinweise zu den verwendeten Hilfsmitteln im KI-Anhang.
 
 \section{Neupositionierung des Sicherheitsrelais}
 \label{sec:pnoz}
 
-Dieses Kapitel beschreibt, wie das Sicherheitsrelais PILZ PNOZ~s4 vom Prototyp auf den Bauteilträger versetzt wurde. Zusätzlich wurde die bestehende Verdrahtung mit der Betriebsanleitung verglichen. Das Verschaltungsprinzip und die Sicherheitsfunktion blieben unverändert. Eine Bestimmung des Performance Levels ist nicht Teil dieser Arbeit (vgl. Abschnitt~\ref{sec:grundlagen_sicherheit}).
+Mit dem Versetzen des PNOZ~s4 auf den Bauteilträger ändern sich die Leitungswege zwischen Not-Halt-Taster, Relais und Antrieben. Die Zuordnung der Kontakte zu den Verbrauchern soll erhalten bleiben. Dafür werden zunächst die Anforderungen an den Montageort und die bestehende Beschaltung untersucht. Maßstab für die anschließende Funktionsprüfung sind die in Tabelle~\ref{tab:schwachstellen} festgelegten Kriterien.
 
 \subsection{Ausgangssituation}
 
-Das Sicherheitsrelais war zu Projektbeginn an der Rückseite des Prototyps befestigt (vgl. Abbildung~\ref{fig:pnoz_ist_position}). Auf der dortigen Hutschiene sitzen bereits die Koppelrelais K1 bis K4 für die Motoren. Für das Sicherheitsrelais blieb kein ausreichender Platz. Es war deshalb nur provisorisch befestigt, und seine Leitungen waren ungeordnet geführt (vgl. Abbildung~\ref{fig:pnoz_ist_montage}).
+Die Koppelrelais K1 bis K4 für die Achsmotoren belegen die Hutschiene an der Rückseite des Prototyps (vgl. Abbildung~\ref{fig:pnoz_ist_position}). Abbildung~\ref{fig:pnoz_ist_montage} zeigt das seitlich angeordnete PNOZ~s4. Der verfügbare Platz reichte für eine feste Montage in der Reihe der Koppelrelais und eine geordnete Leitungsführung nicht aus.
 
 \begin{figure}[htbp]
   \centering
@@ -24,24 +24,23 @@ Das Sicherheitsrelais war zu Projektbeginn an der Rückseite des Prototyps befes
   \label{fig:pnoz_ist_montage}
 \end{figure}
 
-Die SPS schaltet die Motoren für die Vertikal- und Horizontalbewegung des Regalbediengeräts über die Koppelrelais. Die Sicherheitskontakte des PNOZ~s4 wurden nachträglich in die Plusleitungen zwischen Koppelrelais und Motoren eingefügt. Der Kontakt 13/14 trennt den Motor der horizontalen Achse, der Kontakt 23/24 den Motor der vertikalen Achse. Über den Kontakt 33/34 wird das Druckluftventil auf dem Bauteilträger mit 24\,V versorgt. Löst das Sicherheitsrelais aus, schaltet das Ventil ab, und die gesamte Anlage hinter dem Ventil wird drucklos. Der Not-Halt-Taster befindet sich am Hochregallager und bleibt dort.
+Die SPS steuert die beiden Achsmotoren über die Koppelrelais an. Zwischen diesen Relais und den Motoren liegen die Sicherheitskontakte des PNOZ~s4. Der Kontakt 13/14 unterbricht die Plusleitung des horizontalen Antriebs, der Kontakt 23/24 die des vertikalen Antriebs. Der dritte Kontakt 33/34 schaltet die 24-V-Versorgung des Magnetventils auf dem Bauteilträger. Das Relais greift damit unmittelbar in die Stromkreise der Verbraucher ein.
 
-\subsection{Anforderungen an den neuen Montageort des PILZ-Sicherheitsrelais}
+\subsection{Wahl des Montageorts und Leitungsführung}
 
-Der neue Montageort muss vor allem genügend Platz bieten. Die Betriebsanleitung sieht die Montage auf einer 35-mm-Hutschiene vor \cite{pilz_pnoz_s4}. Neben dem Relais selbst wird dort auch Raum für die Leitungen benötigt, damit diese geordnet verlegt und gegen Zug gesichert werden können. Außerdem sollen die Klemmen gut zugänglich und die Anzeigen des Relais frei sichtbar sein. Das erleichtert den Anschluss und eine spätere Fehlersuche. Sinnvoll ist zudem ein Platz in der Nähe der übrigen Steuerungskomponenten, sodass alle Geräte an einer Stelle zu finden sind.
+Für die Befestigung sieht Pilz eine 35-mm-Hutschiene und den Einbau in einen Schaltschrank mit mindestens der Schutzart IP54 vor \cite[S.~11]{pilz_pnoz_s4_grundlagen}. Hinzu kommen die Anforderungen der Anlage. Die Leitungen müssen zugentlastet verlegt werden können, die Klemmen für die Verdrahtung erreichbar und die Anzeigen für die Diagnose sichtbar bleiben.
 
-Diese Anforderungen erfüllt die Hutschiene auf dem Bauteilträger, auf der auch die SPS montiert ist. Rechts neben der SPS war noch ausreichend Platz frei (vgl. Abbildung~\ref{fig:gestell_vorne}). Diese Position wurde als neuer Montageort gewählt.
+Rechts neben der SPS bot die Hutschiene auf dem Bauteilträger Platz für das Relais und seine Anschlussleitungen (vgl. Abbildung~\ref{fig:gestell_vorne}). Die Versorgung und das Magnetventil befinden sich bereits auf diesem Träger. Die Position verbessert damit die mechanische Befestigung und die Zugänglichkeit. Der Träger ist jedoch offen. Die Vorgabe für den Einbau in einen Schaltschrank bleibt auch an diesem Ort unerfüllt.
 
-Die Betriebsanleitung sieht außerdem den Einbau in einen Schaltschrank mit mindestens Schutzart IP54 vor \cite{pilz_pnoz_s4}. Der offene Bauteilträger erfüllt diese Vorgabe nicht, ebenso wenig wie der bisherige Platz am Prototyp. Die Anlage wird in einem trockenen Laborraum betrieben, in dem weder Spritzwasser noch starker Staub zu erwarten sind. Die Abweichung von der Herstellervorgabe bleibt dennoch bestehen und wird hier als Einschränkung festgehalten.
-
-Durch die neue Position sind die Wege zum Not-Halt-Taster und zu den Motoren länger. Dafür wurden zwei Leitungen vom Typ ÖLFLEX mit je 3\,m Länge verwendet. Jede Leitung besitzt fünf Adern mit einem Querschnitt von 1,5\,mm\textsuperscript{2}. Tabelle~\ref{tab:pnoz_leitungen} zeigt ihre Belegung. In jeder Leitung bleibt eine Ader frei.
+Der Not-Halt-Taster, die Koppelrelais und beide Motoren verbleiben am Prototyp. Die Verbindung zum Bauteilträger übernehmen zwei jeweils 3\,m lange ÖLFLEX-Leitungen mit fünf Adern zu je 1,5\,mm\textsuperscript{2}. Eine Leitung führt die beiden Eingangskreise des Tasters, die andere die beiden Motorstromkreise. Zu jedem Eingangskreis und jedem geschalteten Motorstromkreis gehören zwei Adern. Damit sind je Leitung vier Adern belegt (vgl. Tabelle~\ref{tab:pnoz_leitungen}).
 
 \begin{table}[htbp]
   \centering
   \caption{Belegung der neuen Leitungen zwischen Bauteilträger und Prototyp}
   \label{tab:pnoz_leitungen}
   \small
-  \begin{tabular}{|p{0.10\textwidth}|p{0.32\textwidth}|p{0.26\textwidth}|p{0.18\textwidth}|}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|p{0.12\textwidth}|p{0.32\textwidth}|p{0.26\textwidth}|p{0.18\textwidth}|}
     \hline
     \raggedright \textbf{Leitung} & \raggedright \textbf{Verbindung} & \raggedright \textbf{Klemmen am PNOZ~s4} & \raggedright \textbf{Belegte Adern} \tabularnewline \hline
     \raggedright 1 & \raggedright Not-Halt-Taster & \raggedright S11, S12, S21, S22 & \raggedright 4 von 5 \tabularnewline \hline
@@ -52,53 +51,49 @@ Durch die neue Position sind die Wege zum Not-Halt-Taster und zu den Motoren lä
 \subsection{Prüfung der bestehenden Verdrahtung}
 \label{sec:pnoz_pruefung}
 
-Die Verdrahtung wurde Klemme für Klemme mit der Betriebsanleitung verglichen \cite{pilz_pnoz_s4}. Damit sollte verhindert werden, dass ein vorhandener Fehler an den neuen Ort übernommen wird. Abbildung~\ref{fig:pnoz_anschlussplan} zeigt die Verschaltung. Links ist der Not-Halt-Taster mit seinen beiden Kanälen angeschlossen. Die Sicherheitskontakte in der Mitte liegen zwischen den Koppelrelais und den Motoren sowie zwischen der 24-V-Versorgung und dem Druckluftventil.
+Abbildung~\ref{fig:pnoz_anschlussplan} gibt die aufgenommene Klemmenbelegung wieder. Für den Vergleich mit der Betriebsanleitung wurden Versorgung, Eingangskreise, Startkreis und Ausgänge getrennt betrachtet. Die Darstellung beschränkt sich auf die Anschlüsse des Sicherheitsrelais. Sie zeigt weder die vollständige Richtungssteuerung der Motoren noch die pneumatische Verschaltung des Zylinders.
 
-\begin{figure}[!ht]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{images/pnoz_verschaltung.pdf}
-  \caption[Verschaltung des Sicherheitsrelais]{Verschaltung des Sicherheitsrelais, Kontakte im spannungslosen Zustand \quelle{\mbox{(eigene Darstellung)}}}
+  \caption[Verschaltung des Sicherheitsrelais]{Anschlüsse des PNOZ~s4 mit abgefallenem Relais und unbetätigtem Not-Halt-Taster \quelle{(eigene Darstellung mit KI-Unterstützung)}}
   \label{fig:pnoz_anschlussplan}
 \end{figure}
 
-Die Versorgung und der zweikanalige Anschluss des Not-Halt-Tasters entsprechen der Betriebsanleitung. Der Hilfskontakt 41/42 und der Ausgang Y32 sind für Meldungen vorgesehen und werden an der Anlage bislang nicht genutzt. Sie bieten sich für eine Erweiterung in einem Folgeprojekt an (vgl. Kapitel~\ref{sec:fazit}). Bei der Startart und den Sicherheitskontakten ergeben sich dagegen drei Befunde.
+\subsubsection{Eingänge und Startverhalten}
 
-\textbf{Befund 1: Automatischer Start.} Durch die Brücke zwischen S12 und S34 ist ein automatischer Start des Relais vorgesehen. Wird der Not-Halt-Taster entriegelt, schließen die Sicherheitskontakte ohne weitere Quittierung. Die Betriebsanleitung verlangt für diesen Fall Maßnahmen gegen einen unerwarteten Wiederanlauf \cite{pilz_pnoz_s4}. An der Anlage sind solche Maßnahmen getroffen: Nach dem Entriegeln bleibt sie stehen und fährt nicht selbsttätig wieder an. Ein überwachter Start mit einem separaten Taster könnte dies künftig zusätzlich im Sicherheitskreis absichern.
+Die Versorgung liegt mit 24\,V Gleichspannung an A1 und A2 an. Die beiden Öffner des Not-Halt-Tasters bilden die Eingangskreise S11/S12 und S21/S22. Bei Betätigung öffnen beide Kreise. Diese Zuordnung entspricht dem zweikanaligen Anschluss in der Betriebsanleitung \cite[S.~9 und 14]{pilz_pnoz_s4_grundlagen}. Welche Leitungsfehler das Relais erfassen kann, hängt zusätzlich von der gewählten Betriebsart ab \cite[S.~10 und 13]{pilz_pnoz_s4_grundlagen}. Aus der Klemmenbelegung allein lässt sich eine wirksame Querschlusserkennung daher nicht ableiten.
 
-\textbf{Befund 2: Einkanalige Abschaltung.} Der Not-Halt-Taster ist zweikanalig angeschlossen, und das Relais ist intern redundant aufgebaut (vgl. Abschnitt~\ref{sec:grundlagen_sicherheit}). Jeder Motor wird jedoch nur über einen einzigen Sicherheitskontakt getrennt. Im äußeren Stromkreis gibt es kein zweites Schaltelement, das den Motor bei einem Not-Halt unabhängig davon abschaltet. Welche Bedeutung dies für den erreichbaren Performance Level hat, müsste in einer Risikobeurteilung nach DIN EN ISO 13849-1 untersucht werden.
+Die Brücke zwischen S12 und S34 entspricht der Beschaltung für den automatischen Start ohne Rückführkreis. In dieser Betriebsart gibt das Relais die Sicherheitskontakte nach dem Schließen beider Eingangskreise selbstständig wieder frei \cite[S.~15]{pilz_pnoz_s4_grundlagen}. Damit liegt die entscheidende Frage beim Entriegeln des Tasters auf der Ausgangsseite. Besteht noch ein Fahrbefehl an den Koppelrelais, kann mit der erneuten Freigabe wieder Spannung am betreffenden Motor anliegen. Für die Beurteilung des Wiederanlaufs müssen deshalb auch die Ansteuerung der Koppelrelais und die Wiederkehr der Druckluft berücksichtigt werden.
 
-\textbf{Befund 3: Schutz der Kontakte.} Motoren und Magnetventil sind induktive Lasten. Beim Abschalten können an den Kontakten Spannungsspitzen und Lichtbögen entstehen. Die Betriebsanleitung fordert deshalb eine geeignete Schutzbeschaltung. Außerdem soll eine Sicherung vor den Kontakten ein Verschweißen verhindern \cite{pilz_pnoz_s4_grundlagen}. Eine Schutzbeschaltung ist bisher nicht vorhanden. Je nach Gerätevariante sind die Kontakte bei 24\,V Gleichspannung und induktiver Last für 4\,A oder 5\,A ausgelegt \cite{pilz_pnoz_s4_grundlagen}. Der Nennstrom der Motoren ist nicht bekannt, da an ihnen keine entsprechenden Angaben zu finden sind. Ein Vergleich mit der Belastbarkeit der Kontakte war deshalb nicht möglich. Das Nachrüsten einer Schutzbeschaltung wird als Verbesserung in den Ausblick aufgenommen (vgl. Kapitel~\ref{sec:fazit}).
+\subsubsection{Abschaltwege und Rückmeldung}
 
-Da die Sicherheitsfunktion in dieser Arbeit nicht verändert werden soll, blieb die Verdrahtung bestehen. Auch die übrigen Empfehlungen werden im Ausblick aufgegriffen.
+Die beiden Eingangskanäle wirken gemeinsam auf das Sicherheitsrelais. Ausgangsseitig ist für jeden Motor jeweils ein eigener Sicherheitskontakt in den Stromkreis eingeschleift. Die Kontakte 13/14 und 23/24 schalten unterschiedliche Motoren. Sie bilden daher keine zwei voneinander unabhängigen äußeren Abschaltwege für denselben Motor. Die interne Redundanz des PNOZ~s4 ist davon getrennt zu betrachten \cite[S.~8--10]{pilz_pnoz_s4_grundlagen}. Eine Einstufung der gesamten Sicherheitsfunktion allein anhand der Zahl der äußeren Kontakte wäre unzulässig (vgl. Abschnitt~\ref{sec:grundlagen_sicherheit}).
+
+Nach dem Anschlussplan liegt an Klemme~41 die Versorgungsspannung an. Klemme~42 und der Halbleiterausgang Y32 sind nicht mit der SPS verbunden. Die SPS erhält somit über diese Ausgänge keine Rückmeldung über die Schaltstellung des Relais. Beide Ausgänge sind ausschließlich für Meldezwecke vorgesehen \cite[S.~12]{pilz_pnoz_s4_grundlagen}.
+
+\subsubsection{Belastung und Schutz der Kontakte}
+
+Für die Bewertung der Schaltkontakte sind die Geräteausführung und die Art der Last maßgeblich. So nennt Pilz für die 24-V-Geräte der Baureihe bei 24\,V Gleichspannung in der Gebrauchskategorie DC-13 und sechs Schaltspielen je Minute einen maximalen Strom von 5\,A \cite[S.~9, 24 und 31]{pilz_pnoz_s4_grundlagen}. Dieser Wert gilt für die angegebenen Schaltbedingungen. Er lässt sich nicht pauschal als zulässiger Motorstrom ansetzen. Für die beiden Motoren lagen keine belastbaren Angaben zu Nennstrom und Einschaltstrom vor. Die Eignung der Kontakte für die tatsächlich geschalteten Lasten konnte daher nicht abschließend beurteilt werden.
+
+Beim Unterbrechen des Stroms durch eine induktive Last können Spannungsspitzen auftreten. Pilz fordert für solche Lasten eine geeignete Schutzbeschaltung und empfiehlt eine vorgeschaltete Sicherung gegen das Verschweißen der Kontakte \cite[S.~12]{pilz_pnoz_s4_grundlagen}. An der Anlage wurde keine externe Schutzbeschaltung festgestellt. Ob die vorhandene Absicherung den Vorgaben für die konkrete Geräteausführung entspricht, bleibt zu prüfen.
 
 \subsection{Montage am neuen Ort}
 \label{sec:pnoz_montage}
 
-Das Sicherheitsrelais wurde in den folgenden Schritten versetzt:
+Vor dem Abklemmen wurden die Anschlüsse fotografisch festgehalten und den Klemmen im Anschlussplan zugeordnet. Nach dem Freischalten und Sichern gegen Wiedereinschalten wurde die Spannungsfreiheit festgestellt. Anschließend wurden die Leitungen gekennzeichnet und gelöst. Das PNOZ~s4 wurde vom Prototyp abgenommen und rechts neben der SPS auf der Hutschiene befestigt.
 
-\begin{enumerate}[nosep]
-  \item Der Ist-Zustand wurde mit Fotos und der Klemmenbelegung aus Abbildung~\ref{fig:pnoz_anschlussplan} dokumentiert.
-  \item Die Anlage wurde freigeschaltet und gegen Wiedereinschalten gesichert. Anschließend wurde die Spannungsfreiheit festgestellt.
-  \item Die Leitungen am PNOZ~s4 wurden gekennzeichnet und abgeklemmt. Das Relais wurde von der Hutschiene am Prototyp gelöst.
-  \item Das Relais wurde auf der Hutschiene des Bauteilträgers rechts neben der SPS montiert.
-  \item Leitung 1 wurde zum Not-Halt-Taster verlegt und an S11, S12, S21 und S22 angeschlossen.
-  \item Leitung 2 wurde zum Prototyp verlegt. Sie verbindet die Kontakte 13/14 und 23/24 mit den Motorkreisen.
-  \item Die Versorgung an A1 und A2, das Druckluftventil an 33/34 und die Brücke zwischen S12 und S34 wurden wie dokumentiert angeschlossen.
-  \item Die Leitungen wurden geordnet verlegt, zugentlastet und beschriftet.
-  \item Vor dem Wiedereinschalten wurde die Verdrahtung anhand von Abbildung~\ref{fig:pnoz_anschlussplan} kontrolliert.
-\end{enumerate}
-
-Am neuen Ort sitzt das Relais fest auf der Hutschiene und in der Nähe der übrigen Steuerungskomponenten. Die Klemmen sind besser zugänglich. Eine Schutzbeschaltung oder ein Starttaster lässt sich später leichter ergänzen.
+Die beiden neuen Leitungen wurden entsprechend Tabelle~\ref{tab:pnoz_leitungen} verlegt. Die Versorgung, die Verbindung zum Magnetventil und die Brücke im Startkreis wurden entsprechend dem dokumentierten Ausgangszustand wiederhergestellt. Nach dem Beschriften und Zugentlasten der Leitungen wurde die Zuordnung vor dem Wiedereinschalten mit Abbildung~\ref{fig:pnoz_anschlussplan} abgeglichen. Der neue Montageort bietet freien Zugang zu den Klemmen und den Anzeigen des Relais.
 
 \subsection{Funktionsprüfung}
 \label{sec:pnoz_test}
 
-Nach einer Änderung an der Anlage muss die Sicherheitsfunktion erneut geprüft werden \cite{pilz_pnoz_s4_grundlagen}. Durch das Versetzen wurden alle Leitungen am Relais gelöst und neu angeschlossen. Es war daher zu zeigen, dass der Not-Halt noch genauso wirkt wie vor dem Umbau.
+Pilz sieht nach Änderungen an der Anlage eine erneute Prüfung der Sicherheitsfunktion vor \cite[S.~19]{pilz_pnoz_s4_grundlagen}. Beim Versetzen wurden sowohl die Eingangskreise als auch die Laststromkreise getrennt und neu angeschlossen. Der Vergleich der Klemmenbelegung wurde deshalb durch einen Versuch im Betrieb ergänzt.
 
-Dazu wurde der Not-Halt-Taster betätigt, während die Anlage in Betrieb war. Die Motoren beider Achsen wurden abgeschaltet, und die Druckluftversorgung des Zylinders wurde unterbrochen. Damit sind alle drei Sicherheitskontakte wieder richtig angeschlossen. Anschließend wurde die Anlage im normalen Betrieb getestet. Das Ein- und Auslagern funktionierte wie vor dem Umbau.
+Beim Betätigen des Not-Halt-Tasters schalteten beide Achsantriebe ab. Gleichzeitig wurde die Druckluftzufuhr zum Zylinder unterbrochen. Nach dem Entriegeln des Tasters blieb das Regalbediengerät im beobachteten Betriebszustand stehen. Bei der anschließenden Prüfung im regulären Betrieb ließen sich Materialien wieder ein- und auslagern.
 
-Die Prüfung zeigt, dass der Not-Halt am neuen Montageort seine Aufgabe erfüllt. Sie ersetzt jedoch keine Bewertung der Sicherheitsfunktion nach DIN EN ISO 13849-1. Die in Abschnitt~\ref{sec:pnoz_pruefung} genannten Befunde bestehen weiterhin.
+Die Beobachtung am Ventil betrifft die Unterbrechung der Versorgung. Ein verbleibender Druck im Zylinder oder in den Leitungen lässt sich daraus nicht ausschließen \cite[S.~86]{dguv_instandhaltung}. Ebenso beantwortet der Versuch nicht, wie sich die Anlage beim Entriegeln in anderen Schritten der Ablaufsteuerung oder bei einem Fehler in einem Eingangskanal verhält. Für diese Fälle liegen keine Prüfergebnisse vor.
 
 \subsection{Fazit}
 
-Das Sicherheitsrelais ist nun fest auf dem Bauteilträger neben der SPS montiert. Der Not-Halt funktioniert nach dem Umbau wie zuvor. Der Vergleich mit der Betriebsanleitung ergab, dass Versorgung und Not-Halt-Taster richtig angeschlossen sind. Ein unerwarteter Wiederanlauf nach dem Entriegeln des Not-Halts ist verhindert. Bei der Abschaltung der Motoren und dem Schutz der Kontakte besteht dagegen Verbesserungsbedarf. Diese Punkte gehen über das Versetzen hinaus und werden als Empfehlung für Folgearbeiten festgehalten. Dazu gehört auch eine Rückmeldung des Relaiszustands an die SPS über die bislang ungenutzten Meldeausgänge. Das folgende Kapitel beschreibt die Umstellung des QR-Code-Scanners auf Ethernet.
+Das PNOZ~s4 sitzt fest auf der Hutschiene. Die überprüften Schaltwirkungen blieben beim Versetzen erhalten. Die Funktionsprüfung belegt das Verhalten im untersuchten Betriebszustand. Die Bewertung des Wiederanlaufs, der Schutz der Kontakte und der Einbau in ein geeignetes Gehäuse bleiben eigenständige Aufgaben. Abschnitt~\ref{sec:ausblick} ordnet diese Befunde in die weitere Entwicklung der Anlage ein.

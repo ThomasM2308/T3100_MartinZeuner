@@ -12,32 +12,12 @@
 %   [x] IOLinkAnschluss.png                          S. 17  [5]  -> bild_iolink_system_2024
 %   [x] IOLinkMaster.png                             S. 18  [9]  -> bild_al1100_ifm
 %
-% Kennzeichnung: Bildunterschrift nennt nur die Originalquelle; der Hinweis auf die Übernahme aus der
-% Vorgängerarbeit steht einmal in der Einleitung von Kapitel 2.
-% Hinweis S7-1500.png: Der Link der Vorgänger zeigt das Bild nicht mehr (geprüft 27.12.2026). Quelle auf
-% Wunsch der Autoren beibehalten.
-%
-% MIT KI ERSTELLTE GRAFIKEN (Claude, Anthropic; 27.12.2026), in Kapitel 2 als "eigene Darstellung" gekennzeichnet:
-%   - not_halt_kette.pdf         Wirkungsweise des Not-Halts
-%   - rs232_zu_ethernet.pdf      Vom RS232-Zeichen zum Ethernet-Paket
-%   - scannerweg_netzwerk.pdf    Weg der Scannerdaten nach der Umstellung
-% und in Kapitel 4:
-%   - pnoz_verschaltung.pdf      Verschaltung des Sicherheitsrelais
-%
-% NOCH TO-DO:
-%   [ ] Bei den Bildquellen sichtbar angeben, dass diese drei Grafiken mit KI erstellt wurden, und sie im
-%       KI-Anhang (102_NutzungKünstlicherIntelligenzen.tex) aufführen. Formulierungsvorschlag:
-%       "Die Abbildungen 8, 9 und 10 wurden mit Unterstützung von Claude (Anthropic) erstellt und von den
-%       Autoren geprüft." (Nummern vor der Abgabe kontrollieren)
-%   [ ] Mit dem Betreuer klären, ob die Herstellerbilder verwendet werden dürfen.
-% #####################################################################################################
-
-% =====================================================================================================
-% Literaturdatenbank – nur Quellen eintragen, die ihr tatsächlich vorliegen habt.
-% Felder mit TODO beim Beschaffen der Quelle ausfüllen (Titel, Ausgabe, Jahr exakt vom Dokument).
-% Die alte Datei der Vorgänger liegt unter _vorgaenger/literature_vorgaenger.bib – nicht ungeprüft
-% übernehmen.
-% =====================================================================================================
+% Die übernommenen Grafiken sind mit Fundstelle und dort genannter Originalquelle gekennzeichnet.
+% Die vier Projektskizzen in Kapitel 2 und 4 wurden mit KI-Unterstützung erstellt.
+% Zur Urheberschaft und zum Werkzeugeinsatz siehe die Bildunterschriften und den KI-Anhang.
+% Die Freigabe zur Verwendung fremder Abbildungen ist vor einer Veröffentlichung zu klären.
+% Der von den Vorgängern angegebene Siemens-Link zeigt das damalige Bild nicht mehr.
+% Die Quellen der Vorgänger sind in _vorgaenger/literature_vorgaenger.bib archiviert.
 
 % --- Vorgängerarbeiten -------------------------------------------------------------------------------
 @thesis{schaal_zorko_t3100,
@@ -56,78 +36,48 @@
   date        = {2026-07-05}
 }
 
-% --- Herstellerdokumentation -------------------------------------------------------------------------
-@manual{pilz_pnoz_s4,
-  author       = {{Pilz GmbH \& Co. KG}},
-  title        = {PNOZ s4 Operating Manual},
-  note         = {Dokumentnummer 21396-EN-23},
-  year         = {2026},
-  url          = {https://www.pilz.com/download/open/OM_PNOZ_s4_21396-EN-23.pdf},
-  urldate      = {2026-11-09}
+% --- Fachliteratur und Herstellerdokumentation ---
+% Normen werden über die jeweils angegebenen Fachquellen eingeordnet.
+% Für das PNOZ s4 wird durchgängig die tatsächlich eingesehene Ausgabe 21396-EN-17 zitiert.
+
+@manual{siemens_programmierleitfaden,
+  author       = {{Siemens AG}},
+  title        = {Programmierleitfaden für {S7-1200/1500}},
+  version      = {V1.6.1},
+  number       = {81318674},
+  date         = {2019-02},
+  url          = {https://cache.industry.siemens.com/dl/files/040/90885040/att_978091/v1/81318674_Programming_guideline_DOC_v161_de.pdf?download=true},
+  urldate      = {2026-12-29}
 }
 
-@manual{datalogic_matrix200,
-  organization = {Datalogic},
-  title        = {TODO Matrix 200 Reference Manual},
-  year         = {TODO},
-  url          = {TODO},
-  urldate      = {TODO}
+@manual{siemens_cm_ptp_rs232,
+  author       = {{Siemens AG}},
+  title        = {Kommunikationsmodul {CM PtP RS232 BA} (6ES7540-1AD00-0AA0)},
+  subtitle     = {Gerätehandbuch},
+  number       = {A5E03777471-01},
+  date         = {2013-01},
+  url          = {https://cache.industry.siemens.com/dl/files/152/59057152/att_106563/v1/s71500_cm_ptp_rs232ba_manual_de-DE_de-DE.pdf},
+  urldate      = {2026-12-29}
 }
 
-@manual{datalogic_cbx100,
-  organization = {Datalogic},
-  title        = {TODO CBX100 Installation Manual},
-  year         = {TODO},
-  url          = {TODO},
-  urldate      = {TODO}
+@manual{ifm_dti515,
+  author       = {{ifm electronic gmbh}},
+  title        = {{DTI515}: RFID Schreib-Lesekopf HF},
+  number       = {DTI515-01, DE-DE},
+  date         = {2025-04-25},
+  url          = {https://media.ifm.com/dam/27a83e75-6d24-4ec4-bf16-a869a81d1b1e/Original/DTI515-01_DE-DE.pdf},
+  urldate      = {2026-12-29}
 }
 
-@manual{ifm_al1100,
-  organization = {ifm electronic gmbh},
-  title        = {TODO Datenblatt/Betriebsanleitung AL1100},
-  year         = {TODO},
-  url          = {TODO},
-  urldate      = {TODO}
-}
-
-@manual{konverter,
-  organization = {TODO Hersteller},
-  title        = {TODO Handbuch RS232-Ethernet-Konverter},
-  year         = {TODO}
-}
-
-% --- Normen (Ausgabe/Jahr aus dem Normtext übernehmen) ------------------------------------------------
-@standard{iso13849_1,
-  organization = {DIN},
-  title        = {DIN EN ISO 13849-1: Sicherheit von Maschinen – Sicherheitsbezogene Teile von Steuerungen – Teil 1: Allgemeine Gestaltungsleitsätze},
-  year         = {TODO}
-}
-
-@standard{iso13850,
-  organization = {DIN},
-  title        = {DIN EN ISO 13850: Sicherheit von Maschinen – Not-Halt-Funktion – Gestaltungsleitsätze},
-  year         = {TODO}
-}
-
-@standard{en60204_1,
-  organization = {DIN},
-  title        = {DIN EN 60204-1: Sicherheit von Maschinen – Elektrische Ausrüstung von Maschinen – Teil 1: Allgemeine Anforderungen},
-  year         = {TODO}
-}
-
-
-% --- Geprüfte Quellen für die Neufassung von Kapitel 2 (23.11.2026) ---
-% Separate Schlüssel lassen die Quellenbasis der übrigen Kapitel unverändert.
-% Hersteller-/Verbandsunterlagen erläutern die Technik; nicht eingesehene
-% Normvolltexte werden im neuen Kapitel nicht als unmittelbar gelesene Quellen zitiert.
-
-@online{vorgaenger_grundlagen_archiv,
-  author       = {{Schaal und Zorko}},
-  title        = {Grundlagen: archivierter LaTeX-Text der Vorgängerarbeit},
-  organization = {{Projektarchiv T3100\_MartinZeuner}},
-  url          = {https://github.com/ThomasM2308/T3100_MartinZeuner/blob/9604b21dc88902bc46f62b4037c712ae342cfcb7/documentation/content/_vorgaenger/02_Grundlagen.tex},
-  urldate      = {2026-11-23},
-  note         = {Autorenzuordnung gemäß LIESMICH.txt im Archiv. Zitiert wird der tatsächlich eingesehene Textauszug, nicht eine bibliografisch ungeprüfte Gesamtausgabe.}
+@report{dguv_instandhaltung,
+  author       = {{Deutsche Gesetzliche Unfallversicherung e. V.}},
+  title        = {Instandhaltung an Maschinen und Anlagen},
+  type         = {DGUV Information},
+  number       = {209-015},
+  institution  = {DGUV},
+  date         = {2026-06},
+  url          = {https://publikationen.dguv.de/widgets/pdf/download/article/338},
+  urldate      = {2026-12-29}
 }
 
 @manual{siemens_zyklus_2014,
@@ -137,7 +87,7 @@
   date         = {2014-02},
   number       = {A5E03461504-02},
   url          = {https://cache.industry.siemens.com/dl/files/558/59193558/att_112303/v1/s71500_cycle_and_reaction_times_function_manual_en-US_en-US.pdf},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @manual{pi_profinet_2018,
@@ -147,7 +97,7 @@
   date         = {2018-11},
   number       = {4.132},
   url          = {https://sea.profibus.com/fileadmin/media/downloadsection/technical_description_&_books/PROFINET_System_Description_engl_2018_Update.pdf},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @manual{iolink_system_2018,
@@ -157,7 +107,7 @@
   date         = {2018-03},
   number       = {10.391},
   url          = {https://www.profibus.com/fileadmin/media/downloadsection/technical_description_&_books/IO-Link_Systembeschreibung_dt_2018.pdf},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @online{ifm_iolink_technik,
@@ -173,7 +123,7 @@
   date         = {2024-08-27},
   number       = {AL1100-01, DE-DE},
   url          = {https://media.ifm.com/dam/a467641c-10b1-44d2-9b2d-12189897a724/Original/AL1100-01_DE-DE.pdf},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @report{ifa_report_2025,
@@ -183,33 +133,33 @@
   type         = {IFA Report},
   number       = {1/2025},
   institution  = {DGUV},
-  date         = {2025-05},
+  date         = {2025-10},
+  isbn         = {978-3-948657-66-6},
   url          = {https://publikationen.dguv.de/widgets/pdf/download/article/5091},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @online{ifm_oy5100,
   author       = {{ifm electronic gmbh}},
   title        = {{OY5100}: Messendes Lichtgitter},
   url          = {https://www.ifm.com/de/de/product/OY5100},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @online{bghm_nothalt,
   author       = {{Berufsgenossenschaft Holz und Metall}},
   title        = {Stillsetzen im Notfall (Not-Halt / Not-Aus)},
   url          = {https://www.bghm.de/arbeitsschuetzer/themen/maschinen/not-halt/not-aus},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
-% Hinweis: Ausgabe für die Funktionsgrundlagen; für Kapitel 4 die Anleitung passend zur Bestellnummer nutzen.
 @manual{pilz_pnoz_s4_grundlagen,
   author       = {{Pilz GmbH \& Co. KG}},
   title        = {{PNOZ s4}: Operating Manual},
   number       = {21396-EN-17},
-  date         = {2020-07},
+  date         = {2020-08},
   url          = {https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-17.pdf},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @manual{ti_rs232_2002,
@@ -219,7 +169,7 @@
   date         = {2002-09},
   number       = {SLLA037A},
   url          = {https://www.ti.com/lit/an/slla037a/slla037a.pdf},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @online{adi_rs232_2001,
@@ -227,14 +177,16 @@
   title        = {Fundamentals of {RS-232} Serial Communications},
   date         = {2001-03-29},
   url          = {https://www.analog.com/en/resources/technical-articles/fundamentals-of-rs232-serial-communications.html},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @manual{datalogic_cbx100_grundlagen,
   author       = {{Datalogic}},
   title        = {{CBX100}: Installation Manual},
+  number       = {821001373},
+  version      = {Rev. C},
   url          = {https://cdn.datalogic.com/Download?iddwnfile=20061},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @online{cisco_switching,
@@ -242,7 +194,7 @@
   title        = {Configuring {LAN} Ports for Layer 2 Switching},
   note         = {Abschnitt Understanding Layer 2 Ethernet Switching},
   url          = {https://www.cisco.com/en/US/docs/general/Test/dwerblo/broken_guide/layer2.html},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @techreport{rfc1122,
@@ -254,7 +206,7 @@
   date         = {1989-10},
   doi          = {10.17487/RFC1122},
   url          = {https://www.rfc-editor.org/rfc/rfc1122.html},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @techreport{rfc1918,
@@ -266,7 +218,7 @@
   date         = {1996-02},
   doi          = {10.17487/RFC1918},
   url          = {https://www.rfc-editor.org/rfc/rfc1918.html},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @techreport{rfc9293,
@@ -278,14 +230,14 @@
   date         = {2022-08},
   doi          = {10.17487/RFC9293},
   url          = {https://www.rfc-editor.org/rfc/rfc9293.html},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @online{python_socket_howto,
   author       = {{Python Software Foundation}},
   title        = {Socket Programming {HOWTO}},
   url          = {https://docs.python.org/3/howto/sockets.html},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @online{python_socket_api,
@@ -293,31 +245,30 @@
   title        = {socket -- Low-level networking interface},
   note         = {Python 3.13, Funktionen sendall, recv und settimeout},
   url          = {https://docs.python.org/3.13/library/socket.html},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
 @manual{usr410s_grundlagen,
   author       = {{Jinan USR IOT Technology Limited}},
   title        = {{USR-TCP232-410s} User Manual},
   version      = {V1.1.1.02},
+  date         = {2018-06-05},
   url          = {https://www.pusr.com/uploads/20230925/cc816d60345d688cbda902742c6aeafb.pdf},
-  urldate      = {2026-12-27}
+  urldate      = {2026-12-29}
 }
 
 @online{igus_befuellung,
   author       = {{igus GmbH}},
   title        = {Verlegung von Leitungen und Schläuchen in Energieketten},
   url          = {https://www.igus.de/energieketten/wiki/befuellungsregel},
-  urldate      = {2026-11-23}
+  urldate      = {2026-12-29}
 }
 
-% --- Quellen für Kapitel 5 (QR-Scanner), ergänzt 23.11.2026 ---
 @manual{usr410s_quickstart,
   author       = {{Jinan USR IOT Technology Limited}},
   title        = {Quick Start Guide: {RS232/485} Serial To Ethernet Converter, Model {USR-TCP232-410s}},
-  url          = {https://cdn.shopify.com/s/files/1/1386/3791/files/User_Manual_USR-TCP232-410S_Quick_Start_Guide.pdf},
-  urldate      = {2026-11-23},
-  note         = {Werkseinstellungen (IP-Adresse, Betriebsart, Port, Baudrate, Zeichenrahmen, Anmeldung). Version und Datum im Dokument nicht angegeben.}
+  url          = {https://www.pusr.com/download/M4/USR-TCP232-410S%20Quick%20Start%20Guide.pdf},
+  urldate      = {2026-12-29}
 }
 
 % --- Quelle für Kapitel 2 (QR-Code), ergänzt 27.12.2026 ---
