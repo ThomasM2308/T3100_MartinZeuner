@@ -4,11 +4,11 @@
 \section{Versetzen des IO-Link-Masters}
 \label{sec:iolink}
 
-Die Horizontalachse muss bei jeder Fahrt einen Teil der Versorgungs- und Signalleitungen mitführen. Welche der vier Leitungen des IO-Link-Masters davon betroffen sind, hängt unmittelbar von seinem Montageort ab. Für die Wahl des neuen Standorts werden daher zunächst die Leitungswege zwischen dem feststehenden Prototyp und dem bewegten Schlitten untersucht.
+Der RFID-Lesekopf fährt mit dem Regalbediengerät, das Lichtgitter ist am Regal befestigt. Unabhängig vom Standort des IO-Link-Masters muss folglich mindestens eine der beiden Sensorleitungen die Bewegung der Horizontalachse ausgleichen. Für die Wahl des Montageorts geben die übrigen Anschlüsse des Masters den Ausschlag.
 
 \subsection{Ausgangssituation}
 
-Der IO-Link-Master ifm AL1100 war oben an der Säule der vertikalen Achse befestigt (vgl. Abbildung~\ref{fig:al1100_position}). Diese Säule steht auf dem Schlitten der horizontalen Achse. Der Master fuhr deshalb bei jeder seitlichen Bewegung mit.
+Zu Beginn der Arbeit saß der IO-Link-Master ifm AL1100 oben an der Säule der Vertikalachse und bewegte sich mit dem Schlitten parallel zur Regalfront (vgl. Abbildung~\ref{fig:al1100_position}).
 
 \begin{figure}[htbp]
   \centering
@@ -17,9 +17,9 @@ Der IO-Link-Master ifm AL1100 war oben an der Säule der vertikalen Achse befest
   \label{fig:al1100_position}
 \end{figure}
 
-Am AL1100 sind vier Leitungen angeschlossen. Die Versorgung und die PROFINET-Verbindung zum Switch sind getrennt ausgeführt. Eine weitere Leitung führt von Port~2 zum Lichtgitter und teilt sich dort über einen Y-Verteiler zu Sender und Empfänger auf. Für die Betrachtung der Schleppkette zählt der gemeinsame Leitungsabschnitt vor der Aufteilung. Die vierte Leitung verbindet Port~1 mit dem RFID-Lesekopf am Druckluftzylinder (vgl. Abbildung~\ref{fig:rfid}).
+Neben der Versorgung und der PROFINET-Verbindung zum Switch sind zwei Sensorleitungen am AL1100 angeschlossen. Die Leitung an Port~2 verzweigt sich erst am Lichtgitter über einen Y-Verteiler zu Sender und Empfänger. Für die Schleppkette zählt der gemeinsame Abschnitt vor dieser Verzweigung. Port~1 ist mit dem RFID-Lesekopf am Druckluftzylinder verbunden (vgl. Abbildung~\ref{fig:rfid}).
 
-Der Lesekopf bewegt sich mit dem Zylinder auch vertikal. Für die horizontale Fahrt war jedoch entscheidend, dass sich beide Enden seiner Leitung auf demselben Schlitten befanden. Die RFID-Leitung musste deshalb den Weg zwischen dem festen und dem bewegten Teil der Horizontalachse zunächst nicht überbrücken. Versorgung, Switch und Lichtgitter sind ortsfest. Die drei zugehörigen Leitungen durchliefen die horizontale Schleppkette.
+Bei einer Hubbewegung änderte sich der Abstand zwischen Lesekopf und Master. Während der horizontalen Fahrt blieben die beiden Anschlusspunkte jedoch auf demselben Schlitten. Die RFID-Leitung musste vor dem Umbau nur die Bewegungen am Regalbediengerät selbst ausgleichen.
 
 \begin{figure}[htbp]
   \centering
@@ -28,9 +28,9 @@ Der Lesekopf bewegt sich mit dem Zylinder auch vertikal. Für die horizontale Fa
   \label{fig:rfid}
 \end{figure}
 
-Mit der Erweiterung der Anlage um das Lichtgitter kam eine weitere Leitung zum bereits vorhandenen Bündel hinzu \cite{schaal_zorko_t3100}. Für sämtliche Leitungen der Achse reichte der verfügbare Querschnitt der Kette nicht mehr aus. Ein Teil des Bündels wurde außen mitgeführt (vgl. Abbildung~\ref{fig:schleppkette}). Beim Verfahren war die Bewegung schwergängig und mit deutlichem Laufgeräusch verbunden.
+Mit dem Anschluss des Lichtgitters \cite{schaal_zorko_t3100} kam zu den Leitungen für Versorgung und Netzwerk eine dritte Leitung des Masters in der horizontalen Schleppkette hinzu. Abbildung~\ref{fig:schleppkette} zeigt den Teil des Leitungsbündels, der wegen des fehlenden Platzes außen an der Kette verlief.
 
-Neben der Biegung der Leitungen ist die mitbewegte Masse zu berücksichtigen. Der AL1100 hat laut Datenblatt eine Masse von 297,9\,g \cite[S.~2]{ifm_al1100_datenblatt_2024}. Diese Masse wird beim Beschleunigen und Abbremsen des Schlittens mitbewegt. Der Widerstand des Leitungsbündels beim Biegen hängt dagegen unter anderem von der Anordnung der Leitungen im Kettenbogen ab (vgl. Abschnitt~\ref{sec:grundlagen_kette}). Beide Einflüsse ändern sich beim Versetzen des Masters gleichzeitig.
+Für die schwergängige Bewegung der Achse kommen zwei mechanische Einflüsse in Betracht. Beim Beschleunigen und Abbremsen des Schlittens wirkt sich die mitbewegte Masse aus. Allein der AL1100 hat laut Datenblatt eine Masse von 297,9\,g \cite[S.~2]{ifm_al1100_datenblatt_2024}. Beim Verfahren ändert sich außerdem die Biegung der Leitungen. Welchen Widerstand das Bündel dieser Bewegung entgegensetzt, hängt unter anderem von seiner Anordnung im Kettenbogen ab (vgl. Abschnitt~\ref{sec:grundlagen_kette}).
 
 \begin{figure}[htbp]
   \centering
@@ -41,17 +41,17 @@ Neben der Biegung der Leitungen ist die mitbewegte Masse zu berücksichtigen. De
 
 \subsection{Auswahl des neuen Montageorts}
 
-Ein fester Montageort außerhalb des Fahrbereichs erlaubt es, Versorgung, Netzwerk und Lichtgitter ohne Schleppkette anzuschließen. Dafür muss nun die Leitung des RFID-Lesekopfs den horizontalen Verfahrweg überbrücken. Die Wahl des Standorts hängt folglich davon ab, ob diese Leitung den Lesekopf über den vorgesehenen Verfahrweg erreicht und sich im Bogen der Kette frei bewegen kann \cite{igus_befuellung}.
+An einem ortsfesten Montageplatz können die Leitungen zur Versorgung, zum Switch und zum Lichtgitter fest verlegt werden. Dafür muss nun die Leitung des RFID-Lesekopfs den horizontalen Verfahrweg überbrücken. Sie muss den Lesekopf in beiden Endlagen erreichen und sich im Bogen der Kette frei bewegen können \cite{igus_befuellung}.
 
-Ein Platz am Bauteilträger hätte kurze Wege zur Versorgung und zum Switch. Beide Leitungen können aber auch bei einer Montage am festen Teil des Prototyps unbewegt verlegt werden. Eine Position nahe dem Lichtgitter hält zusätzlich den Weg zu dessen Y-Verteiler kurz und lässt die vorhandene Leitung des RFID-Lesekopfs bis zum Schlitten reichen. Deshalb wurde dieser Platz am Prototyp gewählt. Weitere Kriterien für die Platzwahl waren die Zugänglichkeit der Anschlüsse und die Sicht auf die Statusanzeigen.
+Am Bauteilträger wären die Wege zur Versorgung und zum Switch besonders kurz. Für den gewählten Platz am Prototyp nahe dem Lichtgitter sprach der kurze Weg zum Y-Verteiler. Von dort reichte die vorhandene RFID-Leitung bis zum Schlitten. Auch die Zugänglichkeit der Anschlüsse und die Sicht auf die Statusanzeigen flossen in die Entscheidung ein.
 
-Bei der Auswahl gilt für jede IO-Link-Verbindung die Obergrenze von 20\,m zwischen Master und Device \cite[Abschn.~2.2]{iolink_system_2018}. Der Umbau kam ohne Verlängerung der bestehenden Leitungen aus. Damit ändern sich die elektrisch wirksamen Leitungslängen trotz der neuen Verlegung nicht.
+Für jede IO-Link-Verbindung gilt eine Höchstlänge von 20\,m zwischen Master und Device \cite[Abschn.~2.2]{iolink_system_2018}. Der Umbau kam ohne Verlängerung der bestehenden Leitungen aus.
 
 \subsection{Umbau}
 
 Die Anlage wurde freigeschaltet und gegen Wiedereinschalten gesichert. Nach der Dokumentation der Portbelegung wurden die Leitungen gekennzeichnet und vom Master getrennt. Die Versorgungsleitung, die PROFINET-Leitung und die gemeinsame Zuleitung des Lichtgitters wurden aus der horizontalen Schleppkette genommen.
 
-Nach der Befestigung des Masters am Prototyp wurden diese drei Leitungen fest verlegt. Die Verbindung zum RFID-Lesekopf wurde durch die horizontale Schleppkette geführt. Der Lesekopf wurde wieder an Port~1 und das Lichtgitter an Port~2 angeschlossen. Tabelle~\ref{tab:iolink_leitungen} stellt die geänderten Leitungswege gegenüber.
+Nach der Befestigung des Masters nahe dem Lichtgitter wurden diese drei Leitungen fest verlegt. Die bisher auf dem Schlitten geführte RFID-Leitung verläuft jetzt durch die horizontale Schleppkette. Der Lesekopf wurde wieder an Port~1 und das Lichtgitter an Port~2 angeschlossen. Tabelle~\ref{tab:iolink_leitungen} stellt die Leitungswege vor und nach dem Umbau gegenüber.
 
 \begin{table}[htbp]
   \centering
@@ -69,17 +69,13 @@ Nach der Befestigung des Masters am Prototyp wurden diese drei Leitungen fest ve
   \end{tabular}
 \end{table}
 
-Die Zahl der am Master angeschlossenen Leitungen bleibt bei vier. Aus der horizontalen Schleppkette entfallen drei Leitungen, eine kommt hinzu. Bezogen auf den Master verringert sich die Zahl der mitgeführten Leitungen somit von drei auf eine. Die übrigen Leitungen und Schläuche der Achse sind in dieser Bilanz nicht enthalten. Aus der Anzahl allein lässt sich deshalb auch keine prozentuale Verringerung des belegten Kettenquerschnitts ableiten.
+Von den vier Leitungen des Masters verläuft nach dem Umbau nur noch eine statt bisher drei durch die horizontale Schleppkette. Die übrigen Leitungen und Schläuche der Achse sowie die jeweiligen Außendurchmesser gehen in diese Bilanz nicht ein. Aus der Anzahl allein ergibt sich deshalb kein Wert für den frei gewordenen Kettenquerschnitt.
 
-\subsection{Inbetriebnahme und Test}
+\subsection{Inbetriebnahme und Bewertung}
 \label{sec:iolink_test}
 
-Nach dem Wiedereinschalten konnte die SPS wieder auf den AL1100 und die beiden angeschlossenen Geräte zugreifen. Der PROFINET-Gerätename und die Zuordnung der Sensoren zu den Ports waren unverändert. Für diesen Umbau war daher keine Änderung der Projektierung im TIA Portal erforderlich.
+Nach dem Wiedereinschalten konnte die SPS auf den AL1100, den RFID-Lesekopf und das Lichtgitter zugreifen. Da PROFINET-Gerätename und Portbelegung erhalten blieben, war keine Änderung der Projektierung im TIA Portal erforderlich. Der Umbau erfüllte die in Tabelle~\ref{tab:schwachstellen} festgelegten Anforderungen an die Leitungsführung und die Erreichbarkeit der Sensoren.
 
-Im anschließenden Ein- und Auslagerbetrieb verfuhr die horizontale Achse nach dem Eindruck während der Versuche leichter und leiser. Das Ergebnis ist mit der veränderten Leitungsführung und der entfallenen Masse des Masters auf dem Schlitten vereinbar. Die Beiträge beider Änderungen lassen sich aus dem Versuch nicht einzeln bestimmen. Weder die Antriebskraft noch der Schalldruckpegel wurden gemessen.
+Bei den anschließenden Ein- und Auslagerungen wirkte der Lauf der Horizontalachse leichter und leiser. Mit dem Versetzen des Masters änderten sich die Masse auf dem Schlitten und die Biegung des Leitungsbündels gleichzeitig. Welchen Anteil jeder dieser Einflüsse am beobachteten Fahrverhalten hatte, blieb offen. Messwerte für die Antriebskraft und den Schalldruckpegel liegen nicht vor.
 
-Die ausgeführten Fahrten belegen die Funktion im untersuchten Betrieb. Für eine Bewertung der dauerhaften mechanischen Beanspruchung der neu mitgeführten RFID-Leitung wären zusätzlich der zulässige Biegeradius der Leitung, der tatsächliche Radius der Kette und die Bewegungsfreiheit an beiden Endlagen zu prüfen. Aus dem erfolgreichen Ein- und Auslagern ergibt sich keine Aussage über die Lebensdauer der Leitung.
-
-\subsection{Fazit}
-
-Der neue Standort entlastet die horizontale Schleppkette um zwei Leitungen des Masters. Die SPS konnte nach dem Umbau wieder auf beide IO-Link-Geräte zugreifen. Die in Tabelle~\ref{tab:schwachstellen} festgelegten Anforderungen an die Leitungsführung und die Kommunikation sind damit für den geprüften Aufbau erfüllt.
+Mit dem Ortswechsel des Masters kommt für die RFID-Leitung die Biegebeanspruchung bei jeder horizontalen Fahrt hinzu. Für eine Beurteilung der Dauerbelastung wäre der tatsächliche Radius der Kette mit dem zulässigen Biegeradius der Leitung zu vergleichen. Außerdem wäre die Bewegungsfreiheit in beiden Endlagen zu prüfen. Die Fahrversuche erlauben noch keine Aussage über die Lebensdauer der Leitung.

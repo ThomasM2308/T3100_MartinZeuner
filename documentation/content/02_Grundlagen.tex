@@ -6,17 +6,17 @@
 \section{Grundlagen}
 \label{sec:grundlagen}
 
-Am Modell-Hochregallager greifen die mechanische Bewegung des Regalbediengeräts, die Verarbeitung von Auftragsdaten und die Abschaltung der Antriebe ineinander. Für die drei Umbauten ist entscheidend, welche Komponenten sich mit dem Regalbediengerät bewegen, welche Daten die Steuerung für eine Fahrt benötigt und welche Stromkreise der Not-Halt unterbricht.
+Für einen Auslagerauftrag muss die Steuerung aus der angeforderten Position eine Folge von Bewegungen bilden. Welche Leitungen dabei mitfahren, ergibt sich aus dem mechanischen Aufbau. Die Abschaltung der Antriebe bei einem Not-Halt erfolgt unabhängig von der Verarbeitung des Auftrags. Diese Zusammenhänge bestimmen, welche Teile der Anlage bei den drei Umbauten zu berücksichtigen sind.
 
 \subsection{Aufbau und Funktionsweise des Modell-Hochregallagers}
 \label{sec:grundlagen_anlage}
 
 % Fundstelle: schaal_zorko_t3100, S.~5
-Am Campus Friedrichshafen der DHBW Ravensburg dient ein Modell-Hochregallager dazu, die automatisierte Ein- und Auslagerung von Material zu erproben. Das Regal bietet Lagerplätze in mehreren Reihen und Spalten. Ein Regalbediengerät fährt den ausgewählten Platz an und übergibt das Lagergut an das Fach oder entnimmt es. Der mechanische Aufbau und die Steuerung wurden in mehreren Studienarbeiten erweitert \cite[S.~5--7]{schaal_zorko_t3100}.
+Jeder Lagerplatz im Regal ist durch seine Reihe und Spalte bestimmt. Das Regalbediengerät fährt die zugehörige Position vor der Regalfront an. Von dort aus kann es Lagergut in das Fach schieben oder daraus entnehmen \cite[S.~5--7]{schaal_zorko_t3100}.
 
 \subsubsection{Bewegungen des Regalbediengeräts}
 
-Zwei elektrische Antriebe positionieren das Regalbediengerät vor dem gewählten Fach. Ein pneumatischer Antrieb übernimmt die Bewegung in das Fach hinein und wieder heraus (vgl. Abbildung~\ref{fig:koordsysaufbau}).
+Abbildung~\ref{fig:koordsysaufbau} zeigt die drei Bewegungsrichtungen des Regalbediengeräts. Für die Positionierung vor dem Fach stehen zwei elektrische Antriebe zur Verfügung. Die Bewegung in die Tiefe des Regals erfolgt pneumatisch.
 
 \begin{figure}[htbp]
   \centering
@@ -36,11 +36,11 @@ Beim Einlagern bestimmen Spalte und Reihe zunächst die Position der Horizontal-
 % Fundstelle: schaal_zorko_t3100, S.~6--7
 Endschalter erfassen die Grenzen des Verfahrwegs. Zur Identifikation des Lagerguts trägt jedes gekennzeichnete Teil einen elektronischen Datenträger, den Transponder. Der am Zylinder montierte Lesekopf liest dessen Daten berührungslos über Funk aus. Dieses Verfahren wird als Radio-Frequency Identification (RFID) bezeichnet \cite[S.~6--7]{schaal_zorko_t3100}. Der eingesetzte ifm DTI515 unterstützt sowohl das Lesen als auch das Schreiben über IO-Link \cite{ifm_dti515}. Im Folgenden wird er entsprechend seiner Aufgabe kurz als RFID-Lesekopf bezeichnet.
 
-Beim Auslagern dient ein QR-Code dazu, das gewünschte Material auszuwählen. Das Python-Programm auf dem Rechner ermittelt aus dem Code den zugehörigen Lagerplatz. Die speicherprogrammierbare Steuerung (SPS) prüft dessen Belegung und steuert die Bewegung \cite{schaal_zorko_t3200}. RFID-Lesekopf und QR-Code-Scanner erfassen damit unterschiedliche Informationen. Der Lesekopf identifiziert das Lagergut am Zylinder. Der Scanner erfasst, welches Material der Bediener anfordert.
+Beim Auslagern erfasst der QR-Code-Scanner, welches Material der Bediener anfordert. Der RFID-Lesekopf identifiziert dagegen das Lagergut unmittelbar am Zylinder. Zwischen der Anforderung und der Entnahme ermittelt das Python-Programm den Lagerplatz, dessen Belegung die SPS vor der Fahrt prüft \cite{schaal_zorko_t3200}.
 
-Tabelle~\ref{tab:grundlagen_komponenten} fasst die Komponenten zusammen, die für diese Arbeit wichtig sind. Der genaue Zustand der Anlage zu Projektbeginn wird in Abschnitt~\ref{txt:istzustandanlage} beschrieben.
+Tabelle~\ref{tab:grundlagen_komponenten} ordnet den Komponenten ihre Aufgaben im Hochregallager zu. Die Anordnung der Geräte am Versuchsaufbau zeigt Abschnitt~\ref{txt:istzustandanlage}.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Wichtige Komponenten der Anlage und ihre Aufgaben}
   \label{tab:grundlagen_komponenten}
@@ -65,7 +65,7 @@ Tabelle~\ref{tab:grundlagen_komponenten} fasst die Komponenten zusammen, die fü
 
 \subsubsection{Steuerungsaufgaben am Modell}
 
-Bei einer verbindungsprogrammierten Steuerung ergibt sich die Schaltlogik aus der Verdrahtung der Bauteile. Bei einer SPS ist die Ablauflogik im Anwenderprogramm hinterlegt \cite[S.~8]{schaal_zorko_t3100}. Beide Prinzipien lassen sich am Hochregallager beobachten. Die Entscheidung, ob ein Auslagerauftrag zu einem belegten Fach gehört, trifft das SPS-Programm. Die Stromkreise der Antriebe lassen sich über die verdrahteten Sicherheitskontakte auch unabhängig von dieser Entscheidung unterbrechen.
+Bei einer verbindungsprogrammierten Steuerung ergibt sich die Schaltlogik aus der Verdrahtung der Bauteile. Bei einer SPS ist sie im Anwenderprogramm hinterlegt \cite[S.~8]{schaal_zorko_t3100}. Im Hochregallager entscheidet das SPS-Programm anhand der Belegung eines Fachs über die Ausführung eines Auslagerauftrags. Die verdrahteten Sicherheitskontakte können die Stromkreise der Antriebe unabhängig von dieser Entscheidung unterbrechen.
 
 \subsubsection{EVA-Prinzip}
 
@@ -97,7 +97,7 @@ Programmiert wird die Steuerung mit dem TIA Portal (Totally Integrated Automatio
 
 Die Aufteilung des Programms in Bausteine trennt den Aufruf, die Verarbeitung und die Speicherung von Daten. Das Betriebssystem ruft etwa für die zyklische Bearbeitung einen Organisationsbaustein (OB) auf. Dieser kann weitere Bausteine aufrufen. Eine Funktion (FC) hat keinen eigenen Instanzspeicher. Ein Funktionsbaustein (FB) kann dagegen statische Variablen in einem zugehörigen Instanzdatenbaustein über mehrere Aufrufe hinweg halten. Ein globaler Datenbaustein (DB) stellt Daten für den Zugriff aus unterschiedlichen Programmteilen bereit \cite[Abschn.~3.2]{siemens_programmierleitfaden}.
 
-Das Auslagern veranschaulicht diese Aufteilung. Die Anwendung auf dem Rechner übergibt der Steuerung einen Auftrag über den Datenbaustein DB41. Der Funktionsbaustein FB~6 prüft anhand der übergebenen Position, ob das Fach belegt ist. Dafür greift er auf den separat geführten Lagerbestand der SPS zu. Die Wahl der Koordinaten für diesen Zugriff erwies sich bei der Inbetriebnahme als entscheidend (vgl. Abschnitt~\ref{sec:qr_fb6}).
+Bei der Auslagerung schreibt die Anwendung auf dem Rechner die Auftragsdaten in den globalen Datenbaustein DB41. Der Funktionsbaustein FB~6 verwendet die Koordinaten des Auftrags, um im getrennt geführten Lagerbestand der SPS die Belegung des Fachs zu prüfen. Abschnitt~\ref{sec:qr_fb6} beschreibt, wie die Auswahl der Koordinaten diesen Zugriff beeinflusst.
 
 \subsection{Industrielle Kommunikation}
 \label{sec:grundlagen_bus}
@@ -109,18 +109,18 @@ Bei konventioneller Verdrahtung erfordert jedes Signal eine eigene Verbindung zu
 
 Die Topologie beschreibt, wie die Teilnehmer miteinander verbunden sind. Bei einem Bus teilen sie sich eine gemeinsame Leitung. Ein Ring verbindet sie zu einem geschlossenen Kreis. Bei einem Stern führt von jedem Teilnehmer eine eigene Verbindung zu einem zentralen Knoten. Ein Baum verzweigt sich über mehrere Ebenen (vgl. Abbildung~\ref{fig:bustopologien}).
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.4\textwidth]{images/BusTopologien.png}
   \caption[Gängige Topologien]{Gängige Topologien \quelle{(aus \cite[S.~15]{schaal_zorko_t3100}, dort nach \cite{bild_topologien_drivecon})}}
   \label{fig:bustopologien}
 \end{figure}
 
-Im betrachteten Teil des Anlagennetzes bildet der Ethernet-Switch den Mittelpunkt eines Sterns. Über ihn tauschen die SPS, das Bediengerät (HMI) und der IO-Link-Master Daten aus. Der Anschluss des Konverters erweitert diesen Stern um einen Teilnehmer.
+Im betrachteten Teil des Anlagennetzes bildet der Ethernet-Switch den Mittelpunkt eines Sterns. Er verbindet die SPS, das HMI und den IO-Link-Master. Für den Konverter steht ein weiterer Anschluss am Switch zur Verfügung.
 
 \subsubsection{PROFINET, PROFIBUS und IO-Link im Vergleich}
 
-In der Automatisierungstechnik werden je nach Aufgabe unterschiedliche Systeme verwendet. PROFIBUS ist ein klassischer Feldbus mit einer eigenen Busleitung. PROFINET nutzt dagegen Ethernet, also dieselbe Grundtechnik wie ein übliches Computernetzwerk. IO-Link verbindet einzelne Sensoren und Aktoren mit einem Master und ist deshalb kein Bussystem im eigentlichen Sinn. Tabelle~\ref{tab:grundlagen_bussysteme} zeigt die wichtigsten Unterschiede.
+PROFIBUS nutzt eine eigene Busleitung, PROFINET baut auf Ethernet auf. IO-Link verbindet jeweils einen Sensor oder Aktor mit einem Port des Masters. Tabelle~\ref{tab:grundlagen_bussysteme} vergleicht den Aufbau, die Übertragungsraten und die Einsatzbereiche der drei Systeme.
 
 \begin{table}[htbp]
   \centering
@@ -182,7 +182,7 @@ Zu jedem Gerät gibt es eine Beschreibungsdatei, die IODD (IO Device Description
 
 \subsubsection{IO-Link im Hochregallager}
 
-Im Modell wird der IO-Link-Master AL1100 von ifm verwendet (vgl. Abbildung~\ref{fig:iolinkmaster}). Er besitzt vier IO-Link-Ports, zwei Netzwerkanschlüsse für PROFINET und einen Anschluss für die Spannungsversorgung \cite{ifm_al1100_datenblatt_2024}. An Port~1 befindet sich der RFID-Lesekopf, an Port~2 das messende Lichtgitter OY5100. Dessen Messwerte werden im Programm der SPS ausgewertet \cite{ifm_oy5100,schaal_zorko_t3100}. Die Auswertung des Lichtgitters im Anwenderprogramm ist von der verdrahteten Not-Halt-Funktion zu unterscheiden.
+Der IO-Link-Master AL1100 von ifm besitzt vier IO-Link-Ports, zwei Netzwerkanschlüsse für PROFINET und einen Anschluss für die Spannungsversorgung (vgl. Abbildung~\ref{fig:iolinkmaster}) \cite{ifm_al1100_datenblatt_2024}. Im Modell belegt der RFID-Lesekopf Port~1 und das messende Lichtgitter OY5100 Port~2. Das Anwenderprogramm der SPS wertet die Messwerte des Lichtgitters aus \cite{ifm_oy5100,schaal_zorko_t3100}. Der Not-Halt wirkt über einen eigenen, fest verdrahteten Stromkreis.
 
 \begin{figure}[htbp]
   \centering
@@ -191,14 +191,14 @@ Im Modell wird der IO-Link-Master AL1100 von ifm verwendet (vgl. Abbildung~\ref{
   \label{fig:iolinkmaster}
 \end{figure}
 
-Die Zuordnung der Geräte zu den Ports bestimmt, an welcher Stelle die Steuerung deren Prozessdaten erwartet. Ein Vertauschen der beiden Anschlüsse könnte trotz funktionsfähiger Netzwerkverbindung die Auswertung stören. Beim Ortswechsel des Masters bleiben deshalb die Gerätezuordnung und der PROFINET-Gerätename erhalten (vgl. Kapitel~\ref{sec:iolink}).
+Die Steuerung erwartet die Prozessdaten jedes Geräts an der für seinen Port projektierten Stelle. Ein Vertauschen der Anschlüsse könnte die Auswertung stören, obwohl der Master über das Netzwerk erreichbar bleibt. Beim Versetzen sind die Gerätezuordnung und der PROFINET-Gerätename deshalb beizubehalten (vgl. Kapitel~\ref{sec:iolink}).
 
 \subsubsection{Leitungsführung an der Horizontalachse}
 \label{sec:grundlagen_kette}
 
 Eine Schleppkette führt die Leitungen zwischen einem festen Anschlusspunkt und dem bewegten Schlitten. Während der Fahrt wandert der Bogen der Kette entlang der Führung. Die Leitungen müssen sich in diesem Bogen und in Längsrichtung frei bewegen können. Dafür sind unter anderem die Platzreserve im Kettenquerschnitt, die Anordnung der Leitungen und die Zugentlastung an den Enden maßgeblich \cite{igus_befuellung}.
 
-Ob eine Leitung diese Bewegung mitmachen muss, hängt von der Lage ihrer beiden Endpunkte ab. Fahren Master und Lesekopf gemeinsam auf dem Schlitten mit, muss ihre Verbindung den horizontalen Verfahrweg nicht überbrücken. Für die Verbindung zum fest montierten Switch gilt das Gegenteil. Damit lässt sich bereits aus der Anordnung der Geräte ableiten, welche Leitungen ein Ortswechsel des Masters entlastet und welche neu durch die Kette geführt werden müssen.
+Entscheidend für die Leitungsführung ist die Relativbewegung der beiden Anschlusspunkte. Fahren sie auf demselben Schlitten mit, bleibt ihr Abstand in horizontaler Richtung konstant. Liegt einer der beiden Punkte am feststehenden Regal, muss die Leitung dagegen den gesamten horizontalen Verfahrweg ausgleichen.
 
 \subsection{Sicherheitstechnik}
 \label{sec:grundlagen_sicherheit}
@@ -230,7 +230,7 @@ Abbildung~\ref{fig:not_halt_kette} zeigt vereinfacht, wie der Not-Halt am Hochre
   \label{fig:not_halt_kette}
 \end{figure}
 
-Für das Verhalten nach dem Entriegeln ist zwischen der Freigabe der Sicherheitskontakte und dem Start einer Bewegung zu unterscheiden. Bei automatischem Start kann das PNOZ~s4 die Kontakte wieder schließen, sobald die Eingangskreise geschlossen sind. Pilz fordert für diesen Fall externe Maßnahmen gegen einen unerwarteten Wiederanlauf. Beim überwachten Start wertet das Relais zusätzlich einen Signalwechsel im Startkreis aus \cite[S.~10 und 13--15]{pilz_pnoz_s4_grundlagen}. Die Bedeutung dieser Unterscheidung für die vorhandene Schaltung wird in Abschnitt~\ref{sec:pnoz_pruefung} untersucht.
+Nach dem Entriegeln des Tasters kann das PNOZ~s4 bei automatischem Start seine Kontakte wieder schließen, sobald beide Eingangskreise geschlossen sind. Ob dann eine Bewegung einsetzt, hängt unter anderem davon ab, ob die SPS noch einen Fahrbefehl ausgibt. Pilz fordert bei automatischem Start externe Maßnahmen gegen einen unerwarteten Wiederanlauf. Beim überwachten Start wertet das Relais zusätzlich einen Signalwechsel im Startkreis aus \cite[S.~10 und 13--15]{pilz_pnoz_s4_grundlagen}. Abschnitt~\ref{sec:pnoz_pruefung} ordnet die vorhandene Beschaltung diesen Betriebsarten zu.
 
 \subsection{QR-Code-Scanner und serielle Schnittstelle RS232}
 \label{sec:grundlagen_rs232}
@@ -269,7 +269,7 @@ Die Kurzbezeichnung 8N1 steht für acht Datenbits, kein Paritätsbit und ein Sto
 
 \subsubsection{Ethernet und Switch}
 
-Ethernet überträgt Daten in Rahmen. Die Quell- und Zieladresse eines Rahmens bezeichnen Netzwerkschnittstellen und werden als MAC-Adressen (Media Access Control) bezeichnet. Ein Switch lernt aus der Quelladresse eines eingehenden Rahmens, über welchen Anschluss diese Adresse erreichbar ist. Kennt er die Zieladresse einer Einzelübertragung, kann er den Rahmen gezielt weiterleiten. Bei einer unbekannten Zieladresse übermittelt er ihn zunächst an die übrigen Anschlüsse desselben logischen Netzes \cite{cisco_switching}.
+Ethernet überträgt Daten in Rahmen. Die MAC-Adressen (Media Access Control) für Quelle und Ziel kennzeichnen die beteiligten Netzwerkschnittstellen. Aus der Quelladresse eines eingehenden Rahmens lernt der Switch, über welchen Anschluss die sendende Schnittstelle erreichbar ist. Kennt er die Zieladresse einer Einzelübertragung, kann er den Rahmen gezielt weiterleiten. Bei einer unbekannten Zieladresse übermittelt er ihn zunächst an die übrigen Anschlüsse desselben logischen Netzes \cite{cisco_switching}.
 
 \subsubsection{IP-Adresse und Subnetz}
 
@@ -279,9 +279,9 @@ Mit der Maske ermittelt der Rechner, ob die Zieladresse zu seinem lokalen Subnet
 
 \subsubsection{TCP, Port, Client und Server}
 
-Das Transmission Control Protocol (TCP) stellt Anwendungen einen geordneten Bytestrom bereit. Folgenummern und Bestätigungen ermöglichen es, fehlende Daten zu erkennen und erneut zu übertragen. TCP erhält dabei keine Nachrichtengrenzen. Ein Lesezugriff kann einen Teil eines Codes, einen vollständigen Code oder Daten mehrerer Codes liefern \cite[Abschn.~2.2]{rfc9293}. Die Anwendung muss die Datensätze daher selbst voneinander abgrenzen.
+Das Transmission Control Protocol (TCP) stellt Anwendungen einen geordneten Bytestrom bereit. Folgenummern und Bestätigungen ermöglichen es, fehlende Daten zu erkennen und erneut zu übertragen. Die Grenzen einzelner Nachrichten bleiben im Bytestrom nicht erhalten \cite[Abschn.~2.2]{rfc9293}. Wo ein gelesener Code endet und der nächste beginnt, muss die empfangende Anwendung selbst ermitteln.
 
-Beim Verbindungsaufbau wartet der Server an einem TCP-Port auf Anfragen. Der Client adressiert ihn über die Kombination aus IP-Adresse und Portnummer. Im Modell verbindet sich das Python-Programm als Client mit dem Konverter auf TCP-Port~23. Diese Nummer bezeichnet den Dienst am Konverter. An welchem physischen Anschluss des Switches das Gerät angeschlossen ist, spielt für die Portnummer keine Rolle \cite{python_socket_howto,usr410s_quickstart}.
+Beim Verbindungsaufbau wartet der Server an einem TCP-Port auf Anfragen. Der Client adressiert ihn über die Kombination aus IP-Adresse und Portnummer. Im Modell kennzeichnet Port~23 den Dienst des Konverters, mit dem sich das Python-Programm verbindet. Der physische Anschluss am Switch hat auf diese Portnummer keinen Einfluss \cite{python_socket_howto,usr410s_quickstart}.
 
 \subsection{RS232-Ethernet-Konverter}
 \label{sec:grundlagen_konverter}
@@ -290,7 +290,7 @@ Der eingesetzte USR-TCP232-410S von PUSR verbindet die serielle Schnittstelle de
 
 Abbildung~\ref{fig:rs232_ethernet} zeigt den Weg der fünf Zeichen von \glqq Buche\grqq{}. Auf der seriellen Seite erkennt der Konverter die einzelnen Zeichen anhand der Start- und Stoppbits. Diese Bits gehören zum seriellen Zeichenrahmen und werden nicht als Nutzdaten mitgesendet. Der Konverter sammelt die empfangenen Bytes in einem Puffer. Je nach Einstellung löst das Erreichen einer Datenmenge oder der Ablauf einer Wartezeit die Weitergabe aus \cite[Abschn.~2.3.4]{usr410s_grundlagen}.
 
-Im dargestellten Beispiel gelangen alle fünf Bytes in ein TCP-Segment. Das zugehörige IP-Paket wird in einem Ethernet-Rahmen übertragen. Die Zusammenfassung der Bytes im Konverter legt weder die Grenzen der gelesenen Codes noch die Anzahl der Lesezugriffe im Python-Programm fest (vgl. Abschnitt~\ref{sec:qr_python}).
+Im dargestellten Beispiel gelangen alle fünf Bytes in ein TCP-Segment. Das zugehörige IP-Paket wird in einem Ethernet-Rahmen übertragen. Die Zahl der Lesezugriffe im Python-Programm ist durch diese Aufteilung nicht festgelegt (vgl. Abschnitt~\ref{sec:qr_python}).
 
 \begin{figure}[htbp]
   \centering
@@ -308,12 +308,4 @@ Die seriellen Einstellungen des Konverters richten sich nach dem Scanner (vgl. T
   \label{fig:scannerweg}
 \end{figure}
 
-Der Rechner ordnet dem Materialnamen einen Lagerplatz zu und übergibt den Auftrag über eine eigene Verbindung an die SPS. Der Empfang des Namens allein belegt daher weder die Erreichbarkeit der SPS noch die Ausführung des Auftrags.
-
-\subsection{Fazit}
-
-Beim Versetzen des Sicherheitsrelais muss die Zuordnung der Kontakte zu den beiden Achsantrieben und zum Ventil erhalten bleiben. Die Reaktion auf das Entriegeln des Tasters ist gesondert zu betrachten, da das Relais seine Kontakte wieder freigeben kann, während die SPS weiterhin einen Fahrbefehl ausgibt.
-
-Für den Scanner lassen sich der Empfang einer Zeichenfolge, die Zuordnung zu einem Lagerplatz und die Freigabe der Bewegung einzeln prüfen. Schon der Vergleich desselben Materialnamens am seriellen Anschluss und am Netzwerkeingang des Rechners erlaubt es, einen Übertragungsfehler von einem Fehler bei der anschließenden Auswertung abzugrenzen.
-
-Beim IO-Link-Master sind die elektrischen Verbindungen und die mechanische Führung der Leitungen gemeinsam zu betrachten. Die Sensoren können an denselben Ports angeschlossen bleiben, obwohl sich durch den Ortswechsel des Masters ändert, welche Leitungen den Schlitten begleiten. Kapitel~\ref{sec:bestandsaufnahme} untersucht dazu die Lage der Anschlusspunkte am vorhandenen Aufbau.
+Der Rechner ist an zwei getrennten Verbindungen beteiligt. Über die erste empfängt er vom Konverter die Zeichen des Scanners. Erst nach der Zuordnung des Materials zu einem Lagerplatz übermittelt er den Auftrag über die zweite Verbindung an die SPS. Ein vollständig empfangener Name belegt daher nur die Funktion des ersten Übertragungswegs.

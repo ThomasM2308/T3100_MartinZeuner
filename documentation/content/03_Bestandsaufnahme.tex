@@ -4,7 +4,7 @@
 \section{Bestandsaufnahme und Planung}
 \label{sec:bestandsaufnahme}
 
-Ausgangspunkt dieser Arbeit ist der von Zorko und Schaal erweiterte Versuchsaufbau. In der ersten Studienarbeit wurde unter anderem das Lichtgitter eingebunden. Die zweite Arbeit ergänzte die Verarbeitung von QR-Codes für die Auslagerung \cite{schaal_zorko_t3100,schaal_zorko_t3200}. Die folgende Bestandsaufnahme beschreibt den vorgefundenen Montagezustand, die Leitungswege und die Schnittstellen. Daraus ergeben sich die Anforderungen, an denen die drei Umbauten beurteilt werden.
+Die Bestandsaufnahme ergänzt die Unterlagen von Zorko und Schaal \cite{schaal_zorko_t3100,schaal_zorko_t3200} um den Montagezustand zu Projektbeginn. Für die Planung der Umbauten waren vor allem die freien Einbauplätze, die Wege zwischen den Anschlusspunkten und die am Rechner verfügbaren Schnittstellen maßgeblich.
 
 \subsection{Ist-Zustand der Anlage}
 \label{txt:istzustandanlage}
@@ -20,7 +20,7 @@ Abbildung~\ref{fig:anlage_gesamt} zeigt die räumliche Trennung zwischen dem Pro
   \label{fig:anlage_gesamt}
 \end{figure}
 
-Der Schlitten der Horizontalachse trägt die gesamte Vertikalachse. An deren Hubbewegung nehmen der Druckluftzylinder und der RFID-Lesekopf ifm DTI515 teil (vgl. Abbildung~\ref{fig:rbg_vertikal}). Das messende Lichtgitter ifm OY5100 ist dagegen am Regal befestigt. Das SPS-Programm wertet die Messwerte aus und schaltet die Antriebe ab, wenn es im überwachten Bereich ein Objekt erkennt \cite{schaal_zorko_t3100,ifm_oy5100}. Diese Reaktion des Programms wird im Folgenden als betriebliche Funktion betrachtet. Eine Eignung des Lichtgitters für den Personenschutz wird daraus nicht abgeleitet.
+Der Schlitten der Horizontalachse trägt die gesamte Vertikalachse. Mit dem Druckluftzylinder bewegt sich auch der RFID-Lesekopf ifm DTI515 in der Höhe (vgl. Abbildung~\ref{fig:rbg_vertikal}). Das messende Lichtgitter ifm OY5100 ist am Regal befestigt. Erkennt das SPS-Programm anhand der Messwerte ein Objekt im überwachten Bereich, schaltet es die Antriebe ab \cite{schaal_zorko_t3100,ifm_oy5100}. Diese betriebliche Funktion belegt keine Eignung des Lichtgitters für den Personenschutz.
 
 \begin{figure}[htbp]
   \centering
@@ -31,7 +31,7 @@ Der Schlitten der Horizontalachse trägt die gesamte Vertikalachse. An deren Hub
 
 \subsubsection{Bauteilträger}
 
-Im oberen Bereich des Bauteilträgers befinden sich die Wartungseinheit der Druckluftversorgung und das HMI. Darunter sind der Switch und die SPS mit ihren Baugruppen angeordnet (vgl. Abbildung~\ref{fig:gestell_vorne}). Die Laststromversorgung Siemens PM~70\,W versorgt auch den Prototyp. Zur Ausstattung der S7-1500 gehört das serielle Kommunikationsmodul CM~PtP RS232~BA. Seine Bedeutung für die Wahl des Übertragungswegs wird in Abschnitt~\ref{sec:qr_varianten} erläutert.
+Im oberen Bereich des Bauteilträgers befinden sich die Wartungseinheit der Druckluftversorgung und das HMI. Darunter sind der Switch und die SPS mit ihren Baugruppen angeordnet (vgl. Abbildung~\ref{fig:gestell_vorne}). Das Netzteil Siemens PM~70\,W versorgt auch den Prototyp. Zur Ausstattung der S7-1500 gehört das serielle Kommunikationsmodul CM~PtP RS232~BA. Seine Bedeutung für die Wahl des Übertragungswegs wird in Abschnitt~\ref{sec:qr_varianten} erläutert.
 
 \begin{figure}[htbp]
   \centering
@@ -42,28 +42,28 @@ Im oberen Bereich des Bauteilträgers befinden sich die Wartungseinheit der Druc
 
 \subsubsection{Antriebe und Not-Halt}
 
-Die SPS steuert die beiden Achsmotoren über die Koppelrelais K1 bis K4 an. Diese belegen die Hutschiene an der Rückseite des Prototyps. Das Sicherheitsrelais Pilz PNOZ~s4 war dort provisorisch befestigt. Seine Sicherheitskontakte unterbrechen bei einem Not-Halt die Stromkreise zwischen Koppelrelais und Motoren sowie die Versorgung des Magnetventils auf dem Bauteilträger. Der Not-Halt-Taster befindet sich am Prototyp. Für die Verlegung des Relais sind damit sowohl die Wege zum Taster als auch die Hin- und Rückleitungen der Motorstromkreise zu berücksichtigen.
+Der Not-Halt-Taster, die beiden Achsmotoren und die Koppelrelais K1 bis K4 befinden sich am Prototyp. Dort war auch das Sicherheitsrelais Pilz PNOZ~s4 provisorisch befestigt. Das von seinem dritten Sicherheitskontakt geschaltete Magnetventil sitzt hingegen auf dem Bauteilträger. Bei einer Verlegung des Relais auf diesen Träger verlängern sich die Wege zum Taster sowie die Hin- und Rückleitungen der beiden Motorstromkreise.
 
 \subsubsection{Netzwerk und Sensorik}
 
-SPS, HMI und IO-Link-Master sind über den Switch im Subnetz 192.168.0.0/24 verbunden. Die SPS tauscht über PROFINET Daten mit dem IO-Link-Master ifm AL1100 aus. An Port~1 ist der RFID-Lesekopf angeschlossen, an Port~2 das Lichtgitter. Die Ports~3 und~4 sind frei. Zu Projektbeginn fuhr der Master mit der Horizontalachse mit. Versorgung, Netzwerkanschluss und Lichtgitter befanden sich auf der feststehenden Seite. Die drei zugehörigen Leitungen mussten somit den gesamten horizontalen Verfahrweg überbrücken.
+SPS, HMI und IO-Link-Master sind über den Switch im Subnetz 192.168.0.0/24 verbunden. Die SPS tauscht über PROFINET Daten mit dem IO-Link-Master ifm AL1100 aus. Von seinen vier Ports sind die ersten beiden belegt (vgl. Abschnitt~\ref{sec:grundlagen_iolink}). Während der Master mit der Horizontalachse mitfuhr, blieben Stromversorgung, Switch und Lichtgitter ortsfest. Die drei zugehörigen Leitungen führten durch die horizontale Schleppkette.
 
 \subsubsection{QR-Code-Scanner}
 
-Der QR-Code-Scanner Datalogic Matrix~200 ist an der Rückseite des Prototyps befestigt. Seine serielle Leitung führte über die Anschlussbox CBX100 zum Rechner. Das dort ausgeführte Python-Programm der Vorgängerarbeit empfängt den Code und greift über die Bibliothek Snap7 auf die SPS zu \cite{schaal_zorko_t3200}. Für einen vollständigen Auslagerauftrag benötigte der Rechner damit gleichzeitig eine RS232-Verbindung zum Scanner und eine Netzwerkverbindung zur Steuerung.
+An der Rückseite des Prototyps befindet sich der QR-Code-Scanner Datalogic Matrix~200. Seine serielle Leitung führte über die Anschlussbox CBX100 zum Rechner. Das Python-Programm der Vorgängerarbeit empfing dort den Code und übergab die Auftragsdaten über die Bibliothek Snap7 an die SPS \cite{schaal_zorko_t3200}.
 
 \subsection{Identifizierte Schwachstellen und Anforderungen}
 \label{sec:schwachstellen}
 
-Am bisherigen Montageort des Sicherheitsrelais reichte die freie Schienenlänge für eine feste Befestigung neben den Koppelrelais nicht aus. Die lose Anordnung erschwerte zudem den Zugang zu den Klemmen. Ein geeigneter Montageort muss daher Platz für das Relais und die angeschlossenen Leitungen bieten. Die Leitungswege ändern sich beim Versetzen. Die Klemmenbelegung und die Zuordnung der Sicherheitskontakte zu den Verbrauchern sollen erhalten bleiben. Für den Funktionsvergleich sind die Reaktion beider Achsantriebe und des Ventils auf den Not-Halt sowie das Verhalten der Anlage beim Entriegeln des Tasters maßgeblich.
+Neben den Koppelrelais reichte die freie Schienenlänge für das Sicherheitsrelais nicht aus. Die provisorische Befestigung erschwerte den Zugang zu den Klemmen. Am neuen Montageort muss neben dem Relais ausreichend Platz für die Zuführung der Leitungen bleiben. Für den Vergleich der Schaltung vor und nach dem Umbau sind die Klemmenbelegung und die Zuordnung der Sicherheitskontakte zu den Verbrauchern maßgeblich.
 
-Der für die Inbetriebnahme eingesetzte Rechner besitzt keine serielle Schnittstelle. Beim Betrieb mit einem USB-RS232-Adapter hing die Zuordnung des Anschlusses von der am Rechner vergebenen COM-Portnummer ab. Eine Anbindung über das vorhandene Ethernet-Netz soll diese Abhängigkeit beseitigen. Nach einer Netzwerkunterbrechung soll das laufende Python-Programm wieder Codes empfangen können, sobald der Konverter betriebsbereit ist. Dieses Kriterium bezieht sich auf den Datenempfang. Die Freigabe der Fahrt am HMI gehört zum anschließenden Auslagerablauf.
+Der bei der Inbetriebnahme eingesetzte Rechner besitzt keine serielle Schnittstelle. Beim Betrieb mit einem USB-RS232-Adapter musste die vom Betriebssystem vergebene COM-Portnummer mit der Einstellung im Programm übereinstimmen. Eine Verbindung über das vorhandene Ethernet-Netz beseitigt diese Abhängigkeit. Dafür stellt sich beim Abbruch der Verbindung die Frage, ob das laufende Programm den Datenempfang selbstständig wieder aufnimmt. Die Freigabe der Fahrt am HMI gehört zum anschließenden Auslagerablauf.
 
-An der Horizontalachse reichte der Platz in der Schleppkette für das gesamte Leitungsbündel nicht mehr aus. Einzelne Leitungen waren seitlich mit Kabelbindern befestigt. Die Achse verfuhr schwergängig und mit deutlichem Laufgeräusch. Als überprüfbare Größe für die Entlastung dient die Zahl der Leitungen des Masters, die den horizontalen Verfahrweg mitmachen. Das Fahrverhalten wird ergänzend anhand der Beobachtungen vor und nach dem Umbau beurteilt.
+An der Horizontalachse waren einzelne Leitungen seitlich mit Kabelbindern befestigt, weil der Platz in der Schleppkette nicht ausreichte. Die Achse verfuhr schwergängig und mit deutlichem Laufgeräusch. Für den Vergleich der Montageorte des Masters wird gezählt, wie viele seiner Leitungen über die horizontale Schleppkette verlaufen. Die Beobachtungen zum Fahrverhalten ergänzen diesen Vergleich.
 
-Tabelle~\ref{tab:schwachstellen} fasst die Anforderungen zusammen. Für jede Maßnahme werden die Änderung am Aufbau und die zu prüfende Funktion gemeinsam betrachtet.
+Tabelle~\ref{tab:schwachstellen} verbindet jede bauliche Änderung mit einem konkreten Prüfkriterium für den Betrieb. Beim IO-Link-Master etwa reicht die Erreichbarkeit des Masters im Netzwerk für die Beurteilung nicht aus. Die SPS muss die Daten beider Sensoren weiterhin über die vorgesehenen Ports erhalten.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Schwachstellen und abgeleitete Anforderungen}
   \label{tab:schwachstellen}
@@ -78,11 +78,7 @@ Tabelle~\ref{tab:schwachstellen} fasst die Anforderungen zusammen. Für jede Ma�
   \end{tabular}
 \end{table}
 
-\subsection{Vorgehen}
+\subsection{Reihenfolge der Arbeiten}
 \label{sec:vorgehen}
 
-Die schwergängige Horizontalachse erschwerte die Beurteilung einer vollständigen Ein- oder Auslagerung. Deshalb stand die Entlastung der Schleppkette am Anfang. Für den Ortswechsel des Sicherheitsrelais wurden längere Leitungen benötigt. Die Umstellung des Scanners setzte voraus, dass der Konverter verfügbar war und sich die bestehende serielle Anbindung als Referenz betreiben ließ.
-
-Die getrennte Inbetriebnahme erleichtert die Fehlersuche. Lässt sich etwa ein Materialname bereits über RS232 lesen, kann nach Einbau des Konverters zunächst derselbe Name am Rechner geprüft werden. Erst danach wird untersucht, ob aus den empfangenen Daten ein gültiger Auftrag entsteht und die SPS das richtige Fach anfährt. Auf diese Weise lassen sich Übertragungsfehler von Fehlern der Lagerplatzzuordnung und der Ablaufsteuerung abgrenzen.
-
-Die folgenden Kapitel sind nach den betroffenen Anlagenteilen gegliedert. Kapitel~\ref{sec:pnoz} behandelt den Not-Halt-Kreis, Kapitel~\ref{sec:qr} die Auftragsübertragung und Kapitel~\ref{sec:iolink} die Leitungsführung an der Horizontalachse.
+Die Entlastung der Schleppkette stand am Anfang der Arbeiten, da die schwergängige Horizontalachse die Beurteilung einer vollständigen Ein- oder Auslagerung erschwerte. Für das Versetzen des Sicherheitsrelais mussten zunächst längere Leitungen zur Verfügung stehen. Beim Scanner konnte die Fehlersuche bereits am bisherigen Aufbau beginnen. Erst für die Übertragung über das Anlagennetz wurde der Konverter benötigt.

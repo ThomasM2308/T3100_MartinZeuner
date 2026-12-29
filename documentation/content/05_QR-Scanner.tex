@@ -4,14 +4,14 @@
 \section{Umstellung des QR-Code-Scanners auf Ethernet}
 \label{sec:qr}
 
-Ein Auslagerauftrag durchläuft vom Scannen bis zur Fahrt drei Stationen. Der Scanner liefert eine Zeichenfolge, die Python-Anwendung ordnet ihr einen Lagerplatz zu und die SPS entscheidet anhand der Belegung, ob sie den Auftrag ausführt. Durch die Umstellung auf Ethernet ändert sich zunächst der Weg der Zeichenfolge zum Rechner. Bei der Inbetriebnahme traten außerdem Fehler in der Zuordnung und Verarbeitung der Aufträge auf. Die folgenden Abschnitte behandeln diese Änderungen getrennt, damit sich ihre Wirkung beurteilen lässt.
+Die vorhandene RS232-Leitung des Scanners endet nach dem Umbau am Konverter. Von dort gelangen die Daten über den Switch zum Rechner. Für die Anpassung des Python-Programms war zu klären, wie der Lesevorgang am Scanner ausgelöst wird und woran die Anwendung das Ende eines empfangenen Codes erkennt.
 
 \subsection{Ist-Analyse der bestehenden Anbindung}
 \label{sec:qr_ist}
 
 \subsubsection{Scanner und Anschlussbox}
 
-Das verwendete Lesegerät ist ein Datalogic Matrix~200 der Variante 212-100. Das Typenschild gibt einen Versorgungsspannungsbereich von 10 bis 30\,V Gleichspannung an (vgl. Abbildung~\ref{fig:scanner_typenschild}). Die Scannerleitung führt zur Anschlussbox CBX100. Sie stellt Klemmen für die Versorgung, die serielle Haupt- und Hilfsschnittstelle sowie einen externen Triggereingang bereit. Die Hilfsschnittstelle ist zusätzlich über einen internen neunpoligen Steckverbinder zugänglich \cite[Abschn.~\emph{Pinouts}]{datalogic_cbx100_grundlagen}.
+An der Rückseite des Prototyps ist ein Datalogic Matrix~200 der Variante 212-100 montiert (vgl. Abbildung~\ref{fig:scanner_front}). Laut Typenschild beträgt der Versorgungsspannungsbereich 10 bis 30\,V Gleichspannung (vgl. Abbildung~\ref{fig:scanner_typenschild}). Die Anschlussbox CBX100 stellt Klemmen für die Versorgung, die serielle Haupt- und Hilfsschnittstelle sowie einen externen Triggereingang bereit. Die Hilfsschnittstelle ist zusätzlich über einen internen neunpoligen Steckverbinder zugänglich \cite[Abschn.~\emph{Pinouts}]{datalogic_cbx100_grundlagen}.
 
 \begin{figure}[htbp]
   \centering
@@ -39,21 +39,21 @@ Das verwendete Lesegerät ist ein Datalogic Matrix~200 der Variante 212-100. Das
   \label{fig:scanner_ist}
 \end{figure}
 
-Auf der Aufnahme der CBX100 sind die Klemmen I1A und I1B des externen Triggereingangs belegt (vgl. Abbildung~\ref{fig:cbx100}). Aus dem Foto geht die vollständige Zuordnung der seriellen Adern nicht sicher hervor. Beim Wechsel auf den Konverter blieb der Anschluss an der CBX100 unverändert. Gewechselt wurde ausschließlich die Gegenstelle der vorhandenen RS232-Leitung.
+Abbildung~\ref{fig:cbx100} zeigt, dass die Klemmen I1A und I1B des externen Triggereingangs belegt sind. Die einzelnen Adern der seriellen Verbindung sind auf der Aufnahme nur teilweise zu erkennen. Die Verdrahtung in der CBX100 blieb beim Wechsel auf den Konverter unverändert.
 
 \subsubsection{Bisheriges Python-Programm}
 
-Das bisherige Python-Programm liest die Scannerdaten mit der Bibliothek \texttt{pyserial} ein. In der Datei \texttt{CSV\_Daten.csv} sucht sie den zugehörigen Datensatz. Materialname und Lagerplatz werden über Snap7 in den Datenbaustein DB41 geschrieben. Mit dem Übernahmebit \texttt{DB41.DBX4.0} meldet das Programm der SPS einen neuen Auftrag \cite{schaal_zorko_t3200}. Das Bit signalisiert somit die Bereitstellung der Daten. Ob das angeforderte Fach belegt ist, prüft die SPS in einem eigenen Verarbeitungsschritt.
+Das bisherige Python-Programm liest die Scannerdaten mit der Bibliothek \texttt{pyserial} ein und sucht den zugehörigen Datensatz in der Datei \texttt{CSV\_Daten.csv}. Über Snap7 schreibt es Materialname und Lagerplatz in den Datenbaustein DB41. Mit dem Übernahmebit \texttt{DB41.DBX4.0} meldet es der SPS, dass ein Auftrag bereitsteht \cite{schaal_zorko_t3200}. Die Belegung des angeforderten Fachs prüft anschließend die SPS.
 
 \subsubsection{Referenzbetrieb über RS232}
 
-Vor dem Einsatz des Konverters musste zunächst ein Auslagerauftrag über die vorhandene serielle Verbindung an die SPS übergeben werden. Für den Anschluss am Rechner wurde ein USB-RS232-Adapter verwendet. Windows ordnete ihm den Anschluss \texttt{COM10} zu. Im bisherigen Programm war dagegen \texttt{COM3} fest eingetragen. Nach der Korrektur der Portnummer ließ sich die serielle Schnittstelle öffnen.
+Für den Referenzversuch verband ein USB-RS232-Adapter den Scanner mit dem Rechner. Windows wies dem Adapter den Anschluss \texttt{COM10} zu. Im bisherigen Programm war \texttt{COM3} fest eingetragen. Erst nach der Korrektur der Portnummer konnte das Programm die serielle Schnittstelle öffnen.
 
-Unabhängig davon scheiterte zunächst die Verbindung zur SPS. Der Netzwerkadapter war für den automatischen Adressbezug über das Dynamic Host Configuration Protocol (DHCP) eingerichtet. Er erhielt dabei keine für das Anlagennetz geeignete IPv4-Adresse. Nach der manuellen Zuweisung von 192.168.0.50 mit der Subnetzmaske 255.255.255.0 war die SPS unter 192.168.0.20 erreichbar. Damit standen beide zur Auftragsübergabe benötigten Verbindungen zur Verfügung.
+Die Verbindung zur SPS scheiterte zunächst am automatischen Adressbezug über das Dynamic Host Configuration Protocol (DHCP). Der Netzwerkadapter erhielt keine für das Anlagennetz geeignete IPv4-Adresse. Nach der manuellen Zuweisung von 192.168.0.50 mit der Subnetzmaske 255.255.255.0 war die SPS unter 192.168.0.20 erreichbar.
 
 Beim Öffnen der seriellen Schnittstelle sendete das bisherige Programm den Befehl \texttt{LON}. Bei den getesteten Baudraten zwischen 9\,600 und 115\,200\,Bd und unterschiedlichen Paritätseinstellungen wurden daraufhin keine Scannerdaten empfangen. Nach Betätigung der Schaltfläche \glqq Scannen\grqq{} am HMI ging dagegen bei 19\,200\,Bd der Materialname \glqq Buche\grqq{} ein. Die Belegung des Triggereingangs und das Verhalten am HMI sprechen für eine externe Auslösung über die SPS. Für die weiteren Versuche wurde der Lesevorgang über das HMI ausgelöst. Die im Scanner hinterlegte Betriebsart ist damit nicht eindeutig bestimmt.
 
-Obwohl der Materialname in den empfangenen Rohdaten vollständig vorlag, blieb der Suchbegriff für die Lagerplatzzuordnung leer. Die bisherige Auswertung übernahm ausschließlich Ziffern. Für Etiketten mit einem ausgeschriebenen Materialnamen musste daher die Zeichenverarbeitung angepasst werden (vgl. Abschnitt~\ref{sec:qr_python}). Danach konnte der über RS232 gelesene Name einem Lagerplatz zugeordnet und der Auftrag an die SPS übergeben werden. Dieser Ablauf diente als Referenz für den Betrieb über den Konverter.
+Der empfangene Materialname war vollständig, der Suchbegriff für die Lagerplatzzuordnung dagegen leer. Der bisherige Filter ließ nur Ziffern passieren und verwarf alle fünf Buchstaben. Mit dem angepassten Filter (vgl. Abschnitt~\ref{sec:qr_auftrag}) ordnete das Programm den seriell empfangenen Namen einem Lagerplatz zu und übergab den Auftrag über Snap7 an die SPS.
 
 \subsection{Auswahl der Anbindungsvariante}
 \label{sec:qr_varianten}
@@ -64,12 +64,12 @@ Das Kommunikationsmodul CM~PtP RS232~BA ermöglicht den direkten Empfang seriell
 
 Bei einem virtuellen COM-Port bildet eine Herstellersoftware die Netzwerkverbindung zum Konverter als serielle Schnittstelle auf dem Rechner ab \cite[Abschn.~2.3.2]{usr410s_grundlagen}. Die Anwendung könnte \texttt{pyserial} weiterverwenden. Auf jedem Rechner wären jedoch die Zusatzsoftware und die Zuordnung des virtuellen Anschlusses einzurichten.
 
-Gewählt wurde die direkte TCP-Verbindung zum Konverter. Das Modul \texttt{socket} der Python-Standardbibliothek stellt die benötigten Funktionen für den Verbindungsaufbau und den Datenempfang bereit \cite{python_socket_api}. Damit entfällt die Zuordnung eines COM-Ports. Die bisherige Schnittstelle für Aufträge in DB41 bleibt erhalten. Die später beschriebene Änderung in FB~6 betrifft die Belegungsprüfung und ist unabhängig von der Wahl des Übertragungswegs.
+Für den Aufbau wurde die direkte TCP-Verbindung zum Konverter gewählt. Das Modul \texttt{socket} der Python-Standardbibliothek übernimmt den Verbindungsaufbau und den Datenempfang \cite{python_socket_api}. Ein Treiber für einen virtuellen COM-Port entfällt. Die Materialzuordnung verbleibt auf dem Rechner und die Schnittstelle zur Auftragsübergabe in DB41 bleibt erhalten.
 
 \subsection{Einbindung in das Anlagennetz}
 \label{sec:qr_netz}
 
-Der Konverter wurde an einen freien Anschluss des Switches auf dem Bauteilträger angeschlossen. Tabelle~\ref{tab:qr_adressplan} enthält die Adressen aus der TIA-Netzsicht sowie die für die Inbetriebnahme verwendeten Adressen von Konverter und Rechner. Für die Kommunikation innerhalb des Subnetzes 192.168.0.0/24 ist kein Gateway erforderlich (vgl. Abschnitt~\ref{sec:grundlagen_ethernet}).
+Der Konverter wurde mit einem freien Anschluss des Switches auf dem Bauteilträger verbunden. Tabelle~\ref{tab:qr_adressplan} ergänzt die Adressen aus der TIA-Netzsicht um die beiden Teilnehmer Konverter und Rechner. Innerhalb des Subnetzes 192.168.0.0/24 ist kein Gateway erforderlich (vgl. Abschnitt~\ref{sec:grundlagen_ethernet}).
 
 \begin{table}[htbp]
   \centering
@@ -88,16 +88,16 @@ Der Konverter wurde an einen freien Anschluss des Switches auf dem Bauteilträge
   \end{tabular}
 \end{table}
 
-Der Konverter wartet als TCP-Server auf eine Verbindung zum RS232-Kanal an Port~23. Die Python-Anwendung baut diese Verbindung als Client auf. Für die Übergabe an die SPS verwendet sie eine zweite Verbindung über Snap7 (vgl. Abbildung~\ref{fig:scannerweg}). Bei einem Rechnerwechsel müssen daher sowohl der Konverter als auch die SPS erreichbar sein. Außerdem muss auf dem neuen Rechner der aktuelle Stand der Materialzuordnung vorliegen.
+Die Python-Anwendung öffnet als TCP-Client eine Verbindung zum seriellen Kanal des Konverters und greift über Snap7 auf die SPS zu (vgl. Abbildung~\ref{fig:scannerweg}). Bei einem Rechnerwechsel müssen beide Geräte erreichbar sein. Außerdem muss auf dem neuen Rechner die aktuelle CSV-Datei mit den Lagerplätzen vorliegen.
 
 \subsection{Anschluss und Einstellung des Konverters}
 \label{sec:qr_konfig}
 
 Der PUSR USR-TCP232-410S wurde auf einer Montageplatte an der rechten Seite des Bauteilträgers befestigt und aus dem 24-V-Netz der Anlage versorgt. Die zuvor am USB-Adapter angeschlossene Leitung der CBX100 wurde direkt mit dem RS232-Anschluss des Konverters verbunden. Ein zusätzlicher Nullmodemadapter zum Vertauschen der Sende- und Empfangsleitung war bei dieser Leitung nicht erforderlich. Die Parameter des Scanners blieben unverändert.
 
-Der Konverter war ab Werk für die RS232-Schnittstelle als TCP-Server unter der Adresse 192.168.0.7 auf Port~23 eingestellt \cite{usr410s_quickstart}. Die Adresse war im Anlagennetz frei. Beim ersten Verbindungsversuch kam die TCP-Verbindung zustande, anstelle des Materialnamens \glqq Buche\grqq{} empfing der Rechner jedoch nur ein unlesbares Zeichen.
+Ab Werk war der Konverter als TCP-Server mit der IP-Adresse 192.168.0.7 und Port~23 eingerichtet \cite{usr410s_quickstart}. Die Adresse war im Anlagennetz frei. Beim ersten Versuch kam die TCP-Verbindung zustande. Der Rechner empfing jedoch anstelle des Materialnamens nur ein unlesbares Zeichen.
 
-Der Vergleich mit der seriellen Referenz ergab eine Abweichung der Baudrate. Der Konverter war auf 115\,200\,Bd eingestellt, der Scanner sendete mit 19\,200\,Bd. Für ein Bit ergeben sich damit Zeitspannen von rund 8,68\,\(\mu\)s am Empfänger und 52,08\,\(\mu\)s am Sender. Der Empfänger wertete die Leitung somit in einem für den gesendeten Zeichenrahmen ungeeigneten Zeitraster aus. Nach der Umstellung auf 19\,200\,Bd über die Weboberfläche des Konverters kam \glqq Buche\grqq{} vollständig an. Der Zeichenrahmen blieb auf 8N1 eingestellt, die Flusssteuerung war deaktiviert. Die Netzwerkparameter wurden für diesen Vergleich beibehalten.
+Auf der seriellen Seite war der Konverter auf 115\,200\,Bd eingestellt. Der Scanner sendete mit 19\,200\,Bd. Die vom Empfänger erwartete Bitdauer von rund 8,68\,\(\mu\)s betrug also nur ein Sechstel der tatsächlichen Bitdauer von 52,08\,\(\mu\)s. Nach der Umstellung auf 19\,200\,Bd über die Weboberfläche des Konverters kam \glqq Buche\grqq{} vollständig an. Der Zeichenrahmen blieb auf 8N1 eingestellt, die Flusssteuerung war deaktiviert. Die Netzwerkparameter wurden für diesen Vergleich beibehalten.
 
 \subsection{Anpassung des Python-Programms}
 \label{sec:qr_python}
@@ -106,23 +106,23 @@ Der Vergleich mit der seriellen Referenz ergab eine Abweichung der Baudrate. Der
 
 Das neue Modul \texttt{Scanner\_TCP.py} übernimmt Verbindungsaufbau und Empfang. Seine Aufrufschnittstelle entspricht der des seriellen Moduls. Das Hauptprogramm kann den Übertragungsweg daher durch den Import des jeweiligen Moduls auswählen. Die folgenden Änderungen an der Lagerplatzsuche und der Auftragsübergabe gelten für beide Wege.
 
-Ein Lesezugriff mit \texttt{recv()} kann nur einen Teil eines Codes oder die Daten mehrerer Codes liefern \cite{python_socket_howto}. Das Modul sammelt die empfangenen Bytes daher in einem Puffer. Ein Wagenrücklauf (CR) oder ein Zeilenvorschub (LF) markiert für das Programm das Ende eines Codes. Treffen etwa zuerst \texttt{Bu} und danach \texttt{che} mit einem solchen Abschlusszeichen ein, übergibt das Modul den vollständigen Namen \glqq Buche\grqq{} zur Auswertung. Nachfolgende Daten verbleiben im Puffer.
+Das Modul sammelt die von \texttt{recv()} gelieferten Bytes in einem Puffer, da ein Aufruf Teile eines Codes oder Daten mehrerer Codes liefern kann \cite{python_socket_howto}. Als Abschlusszeichen erkennt das Programm einen Wagenrücklauf (CR) oder einen Zeilenvorschub (LF). Treffen zuerst \texttt{Bu} und danach \texttt{che} mit einem solchen Abschlusszeichen ein, übergibt das Modul den vollständigen Namen \glqq Buche\grqq{} zur Auswertung. Nachfolgende Daten verbleiben im Puffer.
 
 Fehlt ein Abschlusszeichen, wertet das Programm den Puffer nach einer Empfangspause von mehr als 0,3\,s aus. Bei dieser zeitlichen Abgrenzung kann eine längere Pause innerhalb eines Codes den Namen aufteilen. Umgekehrt können kurz aufeinanderfolgende Codes ohne Trennzeichen zu einem Suchbegriff zusammenfallen.
 
-Der bei der Inbetriebnahme angezeigte Materialname bestätigt, dass die fünf Buchstaben von \glqq Buche\grqq{} vollständig ankamen. Aus der Textanzeige ist jedoch nicht ersichtlich, ob auf den letzten Buchstaben ein Steuerzeichen folgte. Welcher der beiden Mechanismen in diesem Fall die Auswertung auslöste, lässt sich deshalb aus der Anzeige allein nicht ableiten.
+Die Textanzeige bei der Inbetriebnahme gab nur den Materialnamen wieder. Ob der Scanner ein Abschlusszeichen mitsendete oder die Empfangspause die Auswertung auslöste, blieb offen.
 
 \subsubsection{Verhalten bei einer Verbindungsunterbrechung}
 \label{sec:qr_verbindung}
 
 Der Empfangsaufruf wartet höchstens 0,2\,s auf neue Daten. Danach kann die Schleife unter anderem die bisherige Empfangspause und das Stoppsignal des Hauptprogramms prüfen. Ein solcher Timeout ist auch im störungsfreien Betrieb zwischen zwei Scans zu erwarten. Gibt \texttt{recv()} dagegen eine leere Bytefolge zurück, hat die Gegenstelle den Datenstrom beendet \cite{python_socket_api,python_socket_howto}.
 
-Nach einem erkannten Verbindungsfehler schließt das Modul den Socket und versucht nach 2\,s einen erneuten Verbindungsaufbau. Wenn die Netzwerkleitung bei ruhendem Datenverkehr getrennt wird, erhält der Rechner nicht zwangsläufig sofort eine entsprechende Meldung. TCP enthält keine generelle Überwachung der Erreichbarkeit einer untätigen Gegenstelle \cite[Abschn.~2.2]{rfc9293}. Die 2\,s beschreiben somit die Wartezeit vor einem Verbindungsversuch. Bis zum Empfang eines neuen Codes kommen die Dauer der Fehlererkennung und die Zeit für den Verbindungsaufbau hinzu.
+Erkennt das Modul einen Verbindungsfehler, schließt es den Socket und wartet 2\,s bis zum nächsten Verbindungsversuch. Bei ruhendem Datenverkehr kann zwischen dem Trennen der Netzwerkleitung und der Fehlererkennung bereits Zeit verstreichen, da TCP die Erreichbarkeit einer untätigen Gegenstelle nicht generell überwacht \cite[Abschn.~2.2]{rfc9293}. Zur Wartezeit von 2\,s kommen folglich die Dauer der Fehlererkennung und die des erneuten Verbindungsaufbaus hinzu.
 
 \subsubsection{Materialzuordnung und Freigabe des Auftrags}
 \label{sec:qr_auftrag}
 
-Nach dem Entfernen der Steuerzeichen prüft das Programm, ob die Zeichenfolge Ziffern enthält. Sind Ziffern vorhanden, übernimmt es diese in ihrer ursprünglichen Reihenfolge. Andernfalls bleibt der Text erhalten. Damit können die bisher verwendeten Nummern und reine Materialnamen verarbeitet werden. Für gemischte Bezeichnungen ist diese Regel mehrdeutig. Beispielsweise würden \texttt{Buche2} und \texttt{Eiche2} beide auf den Suchbegriff \texttt{2} reduziert.
+Nach dem Entfernen der Steuerzeichen übernimmt das Programm alle im Code enthaltenen Ziffern in ihrer ursprünglichen Reihenfolge. Enthält der Code keine Ziffern, bleibt der Materialname erhalten. Diese Regel unterstützt die bisherigen Nummern und reine Textbezeichnungen. Bei gemischten Bezeichnungen kann sie jedoch unterschiedliche Materialien demselben Suchbegriff zuordnen. So ergeben \texttt{Buche2} und \texttt{Eiche2} jeweils den Wert \texttt{2}.
 
 Das Modul \texttt{Auslagern.py} vergleicht den bereinigten Wert mit den Nummern oder Materialnamen in der CSV-Datei. In der bisherigen Fassung setzte das Hauptprogramm das Übernahmebit auch bei erfolgloser Suche. Damit konnten noch in DB41 enthaltene Koordinaten eines früheren Auftrags erneut freigegeben werden. Die geänderte Funktion meldet zurück, ob ein passender Datensatz gefunden und die Auftragsdaten geschrieben wurden. Erst bei erfolgreicher Rückmeldung setzt das Hauptprogramm das Übernahmebit.
 
@@ -130,14 +130,14 @@ Das Modul \texttt{Auslagern.py} vergleicht den bereinigten Wert mit den Nummern 
 
 Bisher wartete das Programm nach der Übergabe ohne Zeitbegrenzung auf Schritt~9 der Auslagersequenz. Den aktuellen Schritt liest es über \texttt{DB19.DBW26}. Lehnte die SPS die Fahrt zu einem leeren Platz ab, erreichte die Schrittkette den erwarteten Zustand nicht. Während des Wartens hielt der Programmteil für die Auslagerung außerdem die gemeinsame Sperre für den SPS-Zugriff. Dadurch konnte auch der parallel laufende Programmteil für die Einlagerung keine Daten mit der SPS austauschen.
 
-Die geänderte Anwendung hält die Sperre nur während des jeweiligen SPS-Zugriffs. Startet der Auftrag innerhalb von 20\,s nicht, setzt sie das Übernahmebit zurück und verwirft den wartenden Auftrag. Diese Zeitgrenze gilt ausschließlich für die Wartephase vor dem Start. Sie begrenzt die Dauer einer bereits begonnenen Fahrt nicht.
+Die geänderte Anwendung hält die Sperre nur während des jeweiligen SPS-Zugriffs. Startet der Auftrag innerhalb von 20\,s nicht, setzt sie das Übernahmebit zurück und verwirft den wartenden Auftrag. Für eine bereits begonnene Fahrt gilt diese Zeitgrenze nicht.
 
 Ein neuer Scan kann einen noch nicht gestarteten Auftrag ersetzen. Während einer laufenden Fahrt wird ein weiterer Scan vorgemerkt und erst anschließend in DB41 übertragen. Das Vormerken schützt die Daten des laufenden Auftrags vor dem Überschreiben. Eine Verwaltung mehrerer offener Aufträge mit festgelegter Reihenfolge ist damit noch nicht realisiert.
 
 \subsection{Inbetriebnahme und Tests}
 \label{sec:qr_test}
 
-Die Inbetriebnahme am 23.11.2026 gliederte sich in den Referenzbetrieb über RS232, die Übertragung über den Konverter und die Prüfung des vollständigen Ablaufs mit der SPS. Bei den Fahrversuchen wurde vor dem Start der Fahrbereich geräumt und der Zugang zum Not-Halt sichergestellt.
+Bei der Inbetriebnahme am 23.11.2026 folgten auf den seriellen Referenzversuch und den Test des Konverters die Fahrversuche mit der SPS. Vor dem Start wurden der Fahrbereich geräumt und der Zugang zum Not-Halt sichergestellt.
 
 \subsubsection{Belegungsprüfung im Funktionsbaustein FB~6}
 \label{sec:qr_fb6}
@@ -146,13 +146,13 @@ Beim ersten Versuch mit einem belegten Lagerplatz wechselte die CPU nach Betäti
 
 Vor dem Auslagern liest FB~6 den Eintrag des angeforderten Fachs aus dem Datenfeld in \texttt{DB\_Lagerbestand}. Im Programmzweig für Auslageraufträge bildete der Baustein den Index jedoch aus den Koordinaten der manuellen Übersicht. Liegen diese innerhalb der Feldgrenzen, kann die Prüfung unbemerkt ein anderes Fach betreffen. Außerhalb der Grenzen führt die Adressierung zu einem unzulässigen Speicherzugriff.
 
-Für diesen Zugriff wurden die Eingänge der Übersicht mit der Endung \texttt{\_ue} durch die Koordinateneingänge des Auftrags mit der Endung \texttt{\_auftr} ersetzt. Damit beziehen sich Belegungsprüfung und Fahrt auf dasselbe Fach. Nach dem Laden des geänderten Bausteins blieb die CPU bei der Wiederholung in RUN und die Anlage lagerte das Material aus. Die Korrektur behebt die Verwechslung der Koordinatenquellen. Eine zusätzliche Prüfung der zulässigen Wertebereiche ist davon unabhängig.
+Im Auslagerzweig wurden die Eingänge der Übersicht mit der Endung \texttt{\_ue} durch die Koordinateneingänge des Auftrags mit der Endung \texttt{\_auftr} ersetzt. Seit dieser Änderung beziehen sich Belegungsprüfung und Fahrt auf dasselbe Fach. Bei der Wiederholung des Versuchs blieb die CPU in RUN und die Anlage lagerte das Material aus. Die Korrektur der Koordinatenquelle ersetzt keine Prüfung der zulässigen Wertebereiche.
 
 \subsubsection{Ergebnisse der Funktionsprüfung}
 
-Bei einem unbekannten Code wurde kein Auftrag freigegeben. Bei einem bekannten Code mit leerem Lagerplatz erreichte der Auftrag dagegen die SPS. Sie verhinderte die Fahrt und gab eine Meldung am HMI aus. Nach Ablauf der Wartezeit stand die Anwendung wieder für einen neuen Auftrag zur Verfügung. Damit lassen sich eine fehlende Materialzuordnung und eine fehlende Belegung anhand des Verhaltens der beiden Systeme unterscheiden.
+Bei einem unbekannten Code und bei einem leeren Fach blieb das Regalbediengerät jeweils stehen. Am Übernahmebit war erkennbar, an welcher Stelle die Verarbeitung endete. Nur im zweiten Fall lag der SPS ein Auftrag vor. Nach dessen Rücknahme konnte die Anwendung erneut einen Auftrag annehmen. Tabelle~\ref{tab:qr_ergebnisse} ordnet die Beobachtungen den einzelnen Prüfschritten zu.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Ergebnisse der Scannerprüfung nach Verarbeitungsschritt}
   \label{tab:qr_ergebnisse}
@@ -170,23 +170,18 @@ Bei einem unbekannten Code wurde kein Auftrag freigegeben. Bei einem bekannten C
   \end{tabular}
 \end{table}
 
-Die Anlage führte mehrere Auslageraufträge nacheinander aus (vgl. Tabelle~\ref{tab:qr_ergebnisse}). Nach Abschluss einer Fahrt konnte die Anwendung erneut einen Scan verarbeiten. Da weder die Prüfdauer noch die Anzahl der Wiederholungen dokumentiert sind, lässt sich die Ausfallhäufigkeit nicht beziffern.
+Die Folgeaufträge zeigen, dass die Anwendung nach Abschluss einer Fahrt erneut einen Scan verarbeiten konnte. Für eine Aussage zur Ausfallhäufigkeit fehlen Angaben zur Prüfdauer und zur Zahl der Wiederholungen.
 
 \subsubsection{Betrieb nach einer Netzwerkunterbrechung}
 \label{sec:qr_wiederaufnahme}
 
-Der RS232-Ethernet-Konverter war nach einer Netzwerkunterbrechung wieder betriebsbereit. Ob das Python-Programm neu gestartet werden musste und ob am HMI erneut \glqq Start\grqq{} zu betätigen war, geht aus den Aufzeichnungen nicht eindeutig hervor.
+Der Konverter war nach der Unterbrechung wieder betriebsbereit. Die Aufzeichnungen lassen offen, ob das Python-Programm neu gestartet werden musste und ob am HMI erneut \glqq Start\grqq{} zu betätigen war.
 
-Während \glqq Scannen\grqq{} den Lesevorgang auslöst, gibt \glqq Start\grqq{} die Auslagerung frei. Für die Beurteilung der automatischen Wiederaufnahme des Datenempfangs ist daher entscheidend, ob das laufende Programm den nächsten vollständigen Code ohne Neustart empfängt (vgl. Abschnitt~\ref{sec:qr_verbindung}).
+Am HMI löst \glqq Scannen\grqq{} den Lesevorgang aus, während \glqq Start\grqq{} die Auslagerung freigibt. Eine erneute Startfreigabe gibt daher keinen Aufschluss über den Zustand der TCP-Verbindung. Für das Prüfkriterium aus Tabelle~\ref{tab:schwachstellen} fehlt der Nachweis, dass die laufende Anwendung nach dem Verbindungsabbruch einen weiteren vollständigen Code empfangen hat (vgl. Abschnitt~\ref{sec:qr_verbindung}).
 
-\subsubsection{Grenzen der getrennten Bestandsführung}
+\subsection{Grenzen der getrennten Bestandsführung}
 \label{sec:qr_bestand}
 
-Die CSV-Datei ordnet einem Material einen Lagerplatz zu. Die SPS prüft anhand von \texttt{DB\_Lagerbestand}, ob der angeforderte Platz belegt ist. Wird bei ausgeschalteter Python-Anwendung ein Fach neu belegt, kann die Zuordnung auf dem Rechner veralten.
+Die CSV-Datei auf dem Rechner gibt an, in welchem Fach ein bestimmtes Material liegen soll. Die SPS ermittelt aus \texttt{DB\_Lagerbestand}, ob dieses Fach belegt ist. Ändert sich der Lagerbestand bei ausgeschalteter Python-Anwendung, können beide Angaben voneinander abweichen.
 
-Angenommen, die CSV-Datei verweist für \glqq Buche\grqq{} weiterhin auf das bisherige Fach. Ist es leer, verhindert die Belegungsprüfung die Fahrt. Wurde dort inzwischen ein anderes Material eingelagert, ist die Bedingung für ein belegtes Fach dagegen erfüllt. Selbst wenn FB~6 die übergebenen Koordinaten korrekt auswertet, lässt sich auf diese Weise eine Verwechslung des Materials nicht erkennen. Die in Abschnitt~\ref{sec:qr_fb6} beschriebene Korrektur verhindert einen Zugriff über die falschen Koordinateneingänge. Für die richtige Materialzuordnung müssen zusätzlich die Bestände beider Systeme übereinstimmen.
-
-\subsection{Fazit}
-\label{sec:qr_fazit}
-
-Die Auslagerung per QR-Code ist über das vorhandene Ethernet-Netz möglich. Der Rechner benötigt dafür keinen lokalen seriellen Anschluss mehr. Für die erfolgreiche Auslagerung mussten sowohl die Zeichenverarbeitung im Python-Programm als auch die Belegungsprüfung in FB~6 angepasst werden. Nach einer Netzwerkunterbrechung war der Konverter wieder betriebsbereit. Der in Tabelle~\ref{tab:schwachstellen} geforderte Empfang des nächsten Codes ohne Neustart der Anwendung ist damit noch nicht nachgewiesen.
+Verweist die CSV-Datei für \glqq Buche\grqq{} noch auf das bisherige Fach, ergeben sich zwei Fälle. Ist das Fach leer, verhindert die SPS die Fahrt. Liegt dort inzwischen ein anderes Material, fällt die Belegungsprüfung positiv aus. Auch nach der Korrektur in FB~6 (vgl. Abschnitt~\ref{sec:qr_fb6}) kann dann das falsche Material ausgelagert werden. Für die korrekte Auswahl müssen die Zuordnung auf dem Rechner und der tatsächliche Lagerbestand übereinstimmen.
