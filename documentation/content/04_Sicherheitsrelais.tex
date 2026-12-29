@@ -4,11 +4,11 @@
 \section{Neupositionierung des Sicherheitsrelais}
 \label{sec:pnoz}
 
-Das PNOZ~s4 wurde von der Rückseite des Prototyps auf den Bauteilträger neben der SPS versetzt. Der neue Montageort erforderte längere Leitungen. Die elektrische Schaltung blieb unverändert. Um die Wirkung des Umbaus zu beurteilen, wurden die Klemmenbelegung und das Verhalten der Anlage bei Betätigung des Not-Halt-Tasters mit dem Ausgangszustand verglichen (vgl. Tabelle~\ref{tab:schwachstellen}).
+Die Hutschiene neben der SPS bot Platz für das PNOZ~s4, lag jedoch abseits der beiden Achsantriebe. Für die Wahl des Montageorts war daher zu klären, welche Stromkreise zwischen dem Bauteilträger und dem Prototyp geführt werden müssen und welche sich direkt am Bauteilträger anschließen lassen.
 
 \subsection{Ausgangssituation}
 
-Die Koppelrelais K1 bis K4 für die Achsmotoren belegen die Hutschiene an der Rückseite des Prototyps (vgl. Abbildung~\ref{fig:pnoz_ist_position}). Abbildung~\ref{fig:pnoz_ist_montage} zeigt das seitlich angeordnete PNOZ~s4. Der verfügbare Platz reichte für eine feste Montage in der Reihe der Koppelrelais und eine geordnete Leitungsführung nicht aus.
+Abbildung~\ref{fig:pnoz_ist_position} zeigt die von den Koppelrelais K1 bis K4 belegte Hutschiene an der Rückseite des Prototyps. Das PNOZ~s4 war seitlich neben der Relaisreihe angeordnet (vgl. Abbildung~\ref{fig:pnoz_ist_montage}). Dort fehlte der Platz, um das Gerät auf der Schiene zu befestigen und die Anschlussleitungen geordnet zuzuführen.
 
 \begin{figure}[htbp]
   \centering
@@ -24,15 +24,15 @@ Die Koppelrelais K1 bis K4 für die Achsmotoren belegen die Hutschiene an der R�
   \label{fig:pnoz_ist_montage}
 \end{figure}
 
-Die SPS steuert die beiden Achsmotoren über die Koppelrelais an. Zwischen diesen Relais und den Motoren liegen die Sicherheitskontakte des PNOZ~s4. Der Kontakt 13/14 unterbricht die Plusleitung des horizontalen Antriebs, der Kontakt 23/24 die des vertikalen Antriebs. Der dritte Kontakt 33/34 schaltet die 24-V-Versorgung des Magnetventils auf dem Bauteilträger. Das Relais greift damit unmittelbar in die Stromkreise der Verbraucher ein.
+Die SPS schaltet die Achsmotoren über die Koppelrelais. Da die Sicherheitskontakte zwischen den Koppelrelais und den Motoren liegen, muss für jeden Motor eine Leitung vom Prototyp zum neuen Relaisstandort und wieder zurück führen. Für das bereits auf dem Bauteilträger montierte Magnetventil entfällt dieser Weg.
 
 \subsection{Wahl des Montageorts und Leitungsführung}
 
 Für die Befestigung sieht Pilz eine 35-mm-Hutschiene und den Einbau in einen Schaltschrank mit mindestens der Schutzart IP54 vor \cite[S.~11]{pilz_pnoz_s4_grundlagen}. Hinzu kommen die Anforderungen der Anlage. Die Leitungen müssen zugentlastet verlegt werden können, die Klemmen für die Verdrahtung erreichbar und die Anzeigen für die Diagnose sichtbar bleiben.
 
-Rechts neben der SPS bot die Hutschiene auf dem Bauteilträger Platz für das Relais und seine Anschlussleitungen (vgl. Abbildung~\ref{fig:gestell_vorne}). Die Versorgung und das Magnetventil befinden sich bereits auf diesem Träger. Die Klemmen sind von vorn zugänglich. Der Bauteilträger ist offen und bietet daher keinen Gehäuseschutz nach IP54.
+Rechts neben der SPS bot die Hutschiene auf dem Bauteilträger Platz für das Relais und seine Anschlussleitungen (vgl. Abbildung~\ref{fig:gestell_vorne}). Von vorn sind die Klemmen erreichbar und die Anzeigen ablesbar. Die Versorgung liegt bereits auf diesem Träger. Der offene Aufbau bietet allerdings keinen Gehäuseschutz nach IP54.
 
-Der Not-Halt-Taster, die Koppelrelais und beide Motoren verbleiben am Prototyp. Die Verbindung zum Bauteilträger übernehmen zwei jeweils 3\,m lange ÖLFLEX-Leitungen mit fünf Adern zu je 1,5\,mm\textsuperscript{2}. Eine Leitung führt die beiden Eingangskreise des Tasters, die andere die beiden Motorstromkreise. Zu jedem Eingangskreis und jedem geschalteten Motorstromkreis gehören zwei Adern. Damit sind je Leitung vier Adern belegt (vgl. Tabelle~\ref{tab:pnoz_leitungen}).
+Zwei jeweils 3\,m lange ÖLFLEX-Leitungen mit fünf Adern zu je 1,5\,mm\textsuperscript{2} verbinden den Bauteilträger mit dem Prototyp. Die eine Leitung nimmt die beiden Eingangskreise des Tasters auf, die andere die beiden Motorstromkreise. Jeder Kreis benötigt zwei Adern. Tabelle~\ref{tab:pnoz_leitungen} ordnet die belegten Adern den Klemmen am Relais zu.
 
 \begin{table}[htbp]
   \centering
@@ -64,15 +64,15 @@ Abbildung~\ref{fig:pnoz_anschlussplan} gibt die aufgenommene Klemmenbelegung wie
 
 An A1 und A2 liegt die Versorgungsspannung von 24\,V Gleichspannung an. Die beiden Öffner des Not-Halt-Tasters sind den Eingangskreisen S11/S12 und S21/S22 zugeordnet. Beim Betätigen des Tasters öffnen beide Kreise. Diese Zuordnung entspricht dem zweikanaligen Anschluss in der Betriebsanleitung \cite[S.~9 und 14]{pilz_pnoz_s4_grundlagen}.
 
-Die Brücke zwischen S12 und S34 gehört zur vorhandenen Beschaltung für den automatischen Start des Relais. Nach dem Schließen beider Eingangskreise kann das Relais seine Sicherheitskontakte wieder freigeben \cite[S.~15]{pilz_pnoz_s4_grundlagen}. Ob sich daraufhin eine Achse bewegt, hängt auch von der Ansteuerung der Koppelrelais ab. Deshalb wurde beim Funktionsvergleich neben dem Abschalten auch das Verhalten des Regalbediengeräts beim Entriegeln des Tasters beobachtet.
+Die vorhandene Brücke zwischen S12 und S34 ist für den automatischen Start des Relais vorgesehen \cite[S.~15]{pilz_pnoz_s4_grundlagen}. Ob beim Entriegeln des Tasters auch eine Achse anläuft, hängt von der Ansteuerung der Koppelrelais ab. Der Funktionsvergleich umfasst deshalb auch das Verhalten des Regalbediengeräts unmittelbar nach dem Entriegeln.
 
 \subsubsection{Abschaltwege und Rückmeldung}
 
-Die Kontakte 13/14 und 23/24 sind jeweils einem der beiden Achsmotoren zugeordnet. Über 33/34 wird die Versorgung des Magnetventils geschaltet. Während die Leitungswege zu den Motoren durch den Ortswechsel länger wurden, befinden sich das Relais und das Magnetventil nun auf demselben Bauteilträger. Die Zuordnung der drei Ausgänge blieb erhalten.
+Kontakt 13/14 unterbricht die Plusleitung des horizontalen Antriebs, Kontakt 23/24 die des vertikalen Antriebs. Über Kontakt 33/34 wird die 24-V-Versorgung des Magnetventils geschaltet. Diese Zuordnung diente beim Wiederanschließen als Referenz.
 
-Nach dem Anschlussplan liegt an Klemme~41 die Versorgungsspannung an. Klemme~42 und der Halbleiterausgang Y32 sind nicht mit der SPS verbunden. Die SPS erhält somit über diese Ausgänge keine Rückmeldung über die Schaltstellung des Relais. Beide Ausgänge sind ausschließlich für Meldezwecke vorgesehen \cite[S.~12]{pilz_pnoz_s4_grundlagen}.
+Der Hilfskontakt 41/42 und der Halbleiterausgang Y32 dienen ausschließlich Meldezwecken \cite[S.~12]{pilz_pnoz_s4_grundlagen}. Laut Anschlussplan liegt an Klemme~41 die Versorgungsspannung an. Klemme~42 und Y32 sind nicht mit der SPS verbunden. Die Steuerung erhält über diese Ausgänge daher keine Rückmeldung zur Schaltstellung des Relais.
 
-Für die angeschlossenen induktiven Lasten sieht Pilz eine geeignete Schutzbeschaltung vor \cite[S.~12]{pilz_pnoz_s4_grundlagen}. Am Aufbau war keine externe Schutzbeschaltung erkennbar. Da die Nenn- und Einschaltströme der Motoren nicht vorlagen, lässt sich die tatsächliche Kontaktbelastung aus der Klemmenbelegung allein nicht beurteilen.
+Für die angeschlossenen induktiven Lasten sieht Pilz eine geeignete Schutzbeschaltung vor \cite[S.~12]{pilz_pnoz_s4_grundlagen}. Am Aufbau war keine externe Schutzbeschaltung erkennbar. Für eine Beurteilung der Kontaktbelastung fehlten die Nenn- und Einschaltströme der Motoren.
 
 \subsection{Montage am neuen Ort}
 \label{sec:pnoz_montage}
@@ -81,15 +81,13 @@ Vor dem Abklemmen wurden die Anschlüsse fotografisch festgehalten und den Klemm
 
 Die neuen Leitungen verbinden den Not-Halt-Taster und die beiden Motorstromkreise mit den in Tabelle~\ref{tab:pnoz_leitungen} aufgeführten Klemmen. Die Versorgung, das Magnetventil und die Brücke im Startkreis wurden wieder an denselben Klemmen angeschlossen. Nach dem Beschriften und Zugentlasten der Leitungen wurde die Belegung vor dem Wiedereinschalten mit dem Anschlussplan in Abbildung~\ref{fig:pnoz_anschlussplan} abgeglichen.
 
-\subsection{Funktionsprüfung}
+\subsection{Funktionsprüfung und Bewertung}
 \label{sec:pnoz_test}
 
-Pilz sieht nach Änderungen an der Anlage eine erneute Prüfung der Sicherheitsfunktion vor \cite[S.~19]{pilz_pnoz_s4_grundlagen}. Beim Versetzen wurden sowohl die Eingangskreise als auch die Laststromkreise getrennt und neu angeschlossen. Der Vergleich der Klemmenbelegung wurde deshalb durch einen Versuch im Betrieb ergänzt.
+Beim Versetzen wurden sowohl die Eingangskreise als auch die Laststromkreise getrennt und neu angeschlossen. Pilz sieht nach Änderungen an der Anlage eine erneute Prüfung der Sicherheitsfunktion vor \cite[S.~19]{pilz_pnoz_s4_grundlagen}. Ergänzend zum Abgleich mit dem Anschlussplan wurde das Verhalten der Anlage vor und nach dem Umbau verglichen.
 
 Beim Betätigen des Not-Halt-Tasters schalteten beide Achsantriebe ab. Gleichzeitig wurde die Druckluftzufuhr zum Zylinder unterbrochen. Nach dem Entriegeln des Tasters blieb das Regalbediengerät im beobachteten Betriebszustand stehen. Bei der anschließenden Prüfung im regulären Betrieb ließen sich Materialien wieder ein- und auslagern.
 
-Der Versuch erfasst die Schaltwirkung im geprüften Betriebszustand. Die Unterbrechung der Druckluftzufuhr gibt dabei keinen Aufschluss über einen möglichen Restdruck im Zylinder \cite[S.~86]{dguv_instandhaltung}. Die Funktionsprüfung beschränkte sich auf den Vergleich mit dem ursprünglichen Aufbau.
+Der neue Montageort erleichtert den Zugang zu den Klemmen. Trotz der längeren Leitungswege blieben die Zuordnung der Sicherheitskontakte und das im Versuch beobachtete Abschaltverhalten unverändert (vgl. Tabelle~\ref{tab:schwachstellen}).
 
-\subsection{Fazit}
-
-Das PNOZ~s4 ist auf der Hutschiene neben der SPS fest montiert. Die Klemmen sind frei zugänglich und die Anzeigen von vorn sichtbar. Die längeren Verbindungsleitungen ändern die Zuordnung von Taster, Relaiskontakten und Verbrauchern nicht. Bei der Funktionsprüfung zeigte die Anlage dasselbe Abschaltverhalten wie vor dem Versetzen.
+Der Vergleich gilt für den geprüften Betriebszustand. Insbesondere gibt die unterbrochene Druckluftzufuhr keinen Aufschluss über einen möglichen Restdruck im Zylinder \cite[S.~86]{dguv_instandhaltung}.
