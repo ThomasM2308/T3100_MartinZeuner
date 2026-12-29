@@ -51,7 +51,7 @@ Vor dem Einsatz des Konverters musste zunächst ein Auslagerauftrag über die vo
 
 Unabhängig davon scheiterte zunächst die Verbindung zur SPS. Der Netzwerkadapter war für den automatischen Adressbezug über das Dynamic Host Configuration Protocol (DHCP) eingerichtet. Er erhielt dabei keine für das Anlagennetz geeignete IPv4-Adresse. Nach der manuellen Zuweisung von 192.168.0.50 mit der Subnetzmaske 255.255.255.0 war die SPS unter 192.168.0.20 erreichbar. Damit standen beide zur Auftragsübergabe benötigten Verbindungen zur Verfügung.
 
-Beim Öffnen der seriellen Schnittstelle sendete das bisherige Programm den Befehl \texttt{LON}. Bei den getesteten Baudraten zwischen 9\,600 und 115\,200\,Bd und unterschiedlichen Paritätseinstellungen wurden daraufhin keine Scannerdaten empfangen. Nach Betätigung der Schaltfläche \glqq Scannen\grqq{} am HMI ging dagegen bei 19\,200\,Bd der Materialname \glqq Buche\grqq{} ein. Die Belegung des Triggereingangs und das Verhalten am HMI sprechen für eine externe Auslösung über die SPS. Die genaue Triggereinstellung des Scanners lässt sich aus diesem Versuch allein nicht bestimmen. Für die weiteren Versuche wurde der Lesevorgang über das HMI ausgelöst.
+Beim Öffnen der seriellen Schnittstelle sendete das bisherige Programm den Befehl \texttt{LON}. Bei den getesteten Baudraten zwischen 9\,600 und 115\,200\,Bd und unterschiedlichen Paritätseinstellungen wurden daraufhin keine Scannerdaten empfangen. Nach Betätigung der Schaltfläche \glqq Scannen\grqq{} am HMI ging dagegen bei 19\,200\,Bd der Materialname \glqq Buche\grqq{} ein. Die Belegung des Triggereingangs und das Verhalten am HMI sprechen für eine externe Auslösung über die SPS. Für die weiteren Versuche wurde der Lesevorgang über das HMI ausgelöst. Die im Scanner hinterlegte Betriebsart ist damit nicht eindeutig bestimmt.
 
 Obwohl der Materialname in den empfangenen Rohdaten vollständig vorlag, blieb der Suchbegriff für die Lagerplatzzuordnung leer. Die bisherige Auswertung übernahm ausschließlich Ziffern. Für Etiketten mit einem ausgeschriebenen Materialnamen musste daher die Zeichenverarbeitung angepasst werden (vgl. Abschnitt~\ref{sec:qr_python}). Danach konnte der über RS232 gelesene Name einem Lagerplatz zugeordnet und der Auftrag an die SPS übergeben werden. Dieser Ablauf diente als Referenz für den Betrieb über den Konverter.
 
@@ -106,15 +106,18 @@ Der Vergleich mit der seriellen Referenz ergab eine Abweichung der Baudrate. Der
 
 Das neue Modul \texttt{Scanner\_TCP.py} übernimmt Verbindungsaufbau und Empfang. Seine Aufrufschnittstelle entspricht der des seriellen Moduls. Das Hauptprogramm kann den Übertragungsweg daher durch den Import des jeweiligen Moduls auswählen. Die folgenden Änderungen an der Lagerplatzsuche und der Auftragsübergabe gelten für beide Wege.
 
-Der Rückgabewert eines Aufrufs von \texttt{recv()} kann nur einen Teil eines Codes enthalten. Ebenso können mehrere Datensätze in einem Lesezugriff zusammenfallen \cite{python_socket_howto}. Das Modul sammelt die empfangenen Bytes in einem Puffer und wertet sie bis zum ersten Wagenrücklauf (CR) oder Zeilenvorschub (LF) aus. Nachfolgende Bytes bleiben für den nächsten Durchlauf im Puffer. Treffen beispielsweise erst \texttt{Bu} und danach \texttt{che} mit einem Abschlusszeichen ein, wird der Materialname als zusammenhängender Suchbegriff verarbeitet.
+Ein Lesezugriff mit \texttt{recv()} kann nur einen Teil eines Codes oder die Daten mehrerer Codes liefern \cite{python_socket_howto}. Das Modul sammelt die empfangenen Bytes daher in einem Puffer. Ein Wagenrücklauf (CR) oder ein Zeilenvorschub (LF) markiert für das Programm das Ende eines Codes. Treffen etwa zuerst \texttt{Bu} und danach \texttt{che} mit einem solchen Abschlusszeichen ein, übergibt das Modul den vollständigen Namen \glqq Buche\grqq{} zur Auswertung. Nachfolgende Daten verbleiben im Puffer.
 
-Enthält der Puffer kein Abschlusszeichen, wertet das Programm seinen Inhalt nach einer Empfangspause von mehr als 0,3\,s aus. Diese Ersatzregel setzt voraus, dass die Pausen innerhalb eines Codes kürzer und die Pausen zwischen zwei Codes ohne Trennzeichen länger als der Schwellwert sind. Andernfalls kann ein Code aufgeteilt werden oder zwei Codes können zu einem Suchbegriff zusammenfallen. Welches Abschlusszeichen die vorliegende Scannerkonfiguration tatsächlich liefert, ist in den aufgezeichneten Beispielen nicht eindeutig erkennbar.
+Fehlt ein Abschlusszeichen, wertet das Programm den Puffer nach einer Empfangspause von mehr als 0,3\,s aus. Bei dieser zeitlichen Abgrenzung kann eine längere Pause innerhalb eines Codes den Namen aufteilen. Umgekehrt können kurz aufeinanderfolgende Codes ohne Trennzeichen zu einem Suchbegriff zusammenfallen.
+
+Der bei der Inbetriebnahme angezeigte Materialname bestätigt, dass die fünf Buchstaben von \glqq Buche\grqq{} vollständig ankamen. Aus der Textanzeige ist jedoch nicht ersichtlich, ob auf den letzten Buchstaben ein Steuerzeichen folgte. Welcher der beiden Mechanismen in diesem Fall die Auswertung auslöste, lässt sich deshalb aus der Anzeige allein nicht ableiten.
 
 \subsubsection{Verhalten bei einer Verbindungsunterbrechung}
+\label{sec:qr_verbindung}
 
 Der Empfangsaufruf wartet höchstens 0,2\,s auf neue Daten. Danach kann die Schleife unter anderem die bisherige Empfangspause und das Stoppsignal des Hauptprogramms prüfen. Ein solcher Timeout ist auch im störungsfreien Betrieb zwischen zwei Scans zu erwarten. Gibt \texttt{recv()} dagegen eine leere Bytefolge zurück, hat die Gegenstelle den Datenstrom beendet \cite{python_socket_api,python_socket_howto}.
 
-Nach einem erkannten Verbindungsfehler schließt das Modul den Socket und versucht nach 2\,s einen erneuten Verbindungsaufbau. Wenn die Netzwerkleitung bei ruhendem Datenverkehr getrennt wird, erhält der Rechner nicht zwangsläufig sofort eine entsprechende Meldung. TCP enthält keine generelle Überwachung der Erreichbarkeit einer untätigen Gegenstelle \cite[Abschn.~2.2]{rfc9293}. Die Wartezeit von 2\,s beginnt daher erst nach der Fehlererkennung. Die Zeit bis zur erneuten Lesebereitschaft ist damit noch nicht bestimmt.
+Nach einem erkannten Verbindungsfehler schließt das Modul den Socket und versucht nach 2\,s einen erneuten Verbindungsaufbau. Wenn die Netzwerkleitung bei ruhendem Datenverkehr getrennt wird, erhält der Rechner nicht zwangsläufig sofort eine entsprechende Meldung. TCP enthält keine generelle Überwachung der Erreichbarkeit einer untätigen Gegenstelle \cite[Abschn.~2.2]{rfc9293}. Die 2\,s beschreiben somit die Wartezeit vor einem Verbindungsversuch. Bis zum Empfang eines neuen Codes kommen die Dauer der Fehlererkennung und die Zeit für den Verbindungsaufbau hinzu.
 
 \subsubsection{Materialzuordnung und Freigabe des Auftrags}
 \label{sec:qr_auftrag}
@@ -167,9 +170,14 @@ Bei einem unbekannten Code wurde kein Auftrag freigegeben. Bei einem bekannten C
   \end{tabular}
 \end{table}
 
-Die Anlage führte auch mehrere Auslageraufträge nacheinander aus (vgl. Tabelle~\ref{tab:qr_ergebnisse}). Damit konnte die Anwendung nach einem abgeschlossenen Auftrag erneut einen Scan verarbeiten. Da weder die Prüfdauer noch die Anzahl der Wiederholungen dokumentiert sind, lässt sich die Ausfallhäufigkeit nicht beziffern. Für eine gezielte Unterbrechung der Netzwerkleitung am Konverter liegt kein Versuchsergebnis vor.
+Die Anlage führte mehrere Auslageraufträge nacheinander aus (vgl. Tabelle~\ref{tab:qr_ergebnisse}). Nach Abschluss einer Fahrt konnte die Anwendung erneut einen Scan verarbeiten. Da weder die Prüfdauer noch die Anzahl der Wiederholungen dokumentiert sind, lässt sich die Ausfallhäufigkeit nicht beziffern.
 
-Für eine Wiederholung der Prüfung wäre es sinnvoll, die empfangenen Bytes vor dem Entfernen der Steuerzeichen zusammen mit dem Empfangszeitpunkt aufzuzeichnen. So ließe sich am Beispiel von \glqq Buche\grqq{} feststellen, ob der Scanner ein Abschlusszeichen mitsendet oder ob erst die Empfangspause die Auswertung auslöst. Ein Vergleich mit dem daraus gebildeten Suchbegriff und den in DB41 eingetragenen Koordinaten würde zeigen, an welchem Verarbeitungsschritt eine Abweichung auftritt.
+\subsubsection{Betrieb nach einer Netzwerkunterbrechung}
+\label{sec:qr_wiederaufnahme}
+
+Der RS232-Ethernet-Konverter war nach einer Netzwerkunterbrechung wieder betriebsbereit. Ob das Python-Programm neu gestartet werden musste und ob am HMI erneut \glqq Start\grqq{} zu betätigen war, geht aus den Aufzeichnungen nicht eindeutig hervor.
+
+Während \glqq Scannen\grqq{} den Lesevorgang auslöst, gibt \glqq Start\grqq{} die Auslagerung frei. Für die Beurteilung der automatischen Wiederaufnahme des Datenempfangs ist daher entscheidend, ob das laufende Programm den nächsten vollständigen Code ohne Neustart empfängt (vgl. Abschnitt~\ref{sec:qr_verbindung}).
 
 \subsubsection{Grenzen der getrennten Bestandsführung}
 \label{sec:qr_bestand}
@@ -181,4 +189,4 @@ Angenommen, die CSV-Datei verweist für \glqq Buche\grqq{} weiterhin auf das bis
 \subsection{Fazit}
 \label{sec:qr_fazit}
 
-Die Anlage verarbeitet Auslageraufträge über die Ethernet-Anbindung des Scanners. Die lokale serielle Schnittstelle am Rechner entfällt. Der Rechner übernimmt weiterhin die Materialzuordnung und die Übergabe an die SPS. Für die Funktionsfähigkeit waren neben der passenden Baudrate die Freigabe gültiger Auftragsdaten und die richtige Adressierung des Lagerbestands ausschlaggebend. Der automatische Wiederaufbau nach einer Leitungsunterbrechung ist im Programm vorgesehen. Der zugehörige praktische Nachweis aus Tabelle~\ref{tab:schwachstellen} steht noch aus.
+Die Auslagerung per QR-Code ist über das vorhandene Ethernet-Netz möglich. Der Rechner benötigt dafür keinen lokalen seriellen Anschluss mehr. Für die erfolgreiche Auslagerung mussten sowohl die Zeichenverarbeitung im Python-Programm als auch die Belegungsprüfung in FB~6 angepasst werden. Nach einer Netzwerkunterbrechung war der Konverter wieder betriebsbereit. Der in Tabelle~\ref{tab:schwachstellen} geforderte Empfang des nächsten Codes ohne Neustart der Anwendung ist damit noch nicht nachgewiesen.

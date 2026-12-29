@@ -55,9 +55,9 @@ Der QR-Code-Scanner Datalogic Matrix~200 ist an der Rückseite des Prototyps bef
 \subsection{Identifizierte Schwachstellen und Anforderungen}
 \label{sec:schwachstellen}
 
-Am bisherigen Montageort des Sicherheitsrelais reichte die freie Schienenlänge für eine feste Befestigung neben den Koppelrelais nicht aus. Die lose Anordnung erschwerte zudem den Zugang zu den Klemmen. Ein geeigneter Montageort muss daher Platz für das Relais und die angeschlossenen Leitungen bieten. Als Vergleichsmaßstab für die Funktion dienen die Schaltwirkungen auf die beiden Achsen und das Ventil sowie das Verhalten nach dem Entriegeln des Tasters.
+Am bisherigen Montageort des Sicherheitsrelais reichte die freie Schienenlänge für eine feste Befestigung neben den Koppelrelais nicht aus. Die lose Anordnung erschwerte zudem den Zugang zu den Klemmen. Ein geeigneter Montageort muss daher Platz für das Relais und die angeschlossenen Leitungen bieten. Die Leitungswege ändern sich beim Versetzen. Die Klemmenbelegung und die Zuordnung der Sicherheitskontakte zu den Verbrauchern sollen erhalten bleiben. Für den Funktionsvergleich sind die Reaktion beider Achsantriebe und des Ventils auf den Not-Halt sowie das Verhalten der Anlage beim Entriegeln des Tasters maßgeblich.
 
-Der für die Inbetriebnahme eingesetzte Rechner besitzt keine serielle Schnittstelle. Beim Betrieb mit einem USB-RS232-Adapter hing die Zuordnung des Anschlusses von der am Rechner vergebenen COM-Portnummer ab. Eine Anbindung über das vorhandene Ethernet-Netz soll diese Abhängigkeit beseitigen. Für den Betrieb ist außerdem entscheidend, ob das Programm nach einer Unterbrechung der Verbindung zum Konverter selbstständig wieder lesebereit wird.
+Der für die Inbetriebnahme eingesetzte Rechner besitzt keine serielle Schnittstelle. Beim Betrieb mit einem USB-RS232-Adapter hing die Zuordnung des Anschlusses von der am Rechner vergebenen COM-Portnummer ab. Eine Anbindung über das vorhandene Ethernet-Netz soll diese Abhängigkeit beseitigen. Nach einer Netzwerkunterbrechung soll das laufende Python-Programm wieder Codes empfangen können, sobald der Konverter betriebsbereit ist. Dieses Kriterium bezieht sich auf den Datenempfang. Die Freigabe der Fahrt am HMI gehört zum anschließenden Auslagerablauf.
 
 An der Horizontalachse reichte der Platz in der Schleppkette für das gesamte Leitungsbündel nicht mehr aus. Einzelne Leitungen waren seitlich mit Kabelbindern befestigt. Die Achse verfuhr schwergängig und mit deutlichem Laufgeräusch. Als überprüfbare Größe für die Entlastung dient die Zahl der Leitungen des Masters, die den horizontalen Verfahrweg mitmachen. Das Fahrverhalten wird ergänzend anhand der Beobachtungen vor und nach dem Umbau beurteilt.
 
@@ -72,8 +72,8 @@ Tabelle~\ref{tab:schwachstellen} fasst die Anforderungen zusammen. Für jede Ma�
   \begin{tabular}{|p{0.30\textwidth}|p{0.51\textwidth}|p{0.11\textwidth}|}
     \hline
     \raggedright \textbf{Ausgangszustand} & \raggedright \textbf{Anforderung und Prüfkriterium} & \raggedright \textbf{Kapitel} \tabularnewline \hline
-    \raggedright PNOZ~s4 provisorisch befestigt & \raggedright Fester Sitz und zugängliche Klemmen. Beide Motoren und das Ventil schalten bei Not-Halt ab. Beim Entriegeln startet keine Bewegung. & \centering \ref{sec:pnoz} \tabularnewline \hline
-    \raggedright Lokaler RS232-Anschluss am Rechner erforderlich & \raggedright Auslagern über Ethernet ohne lokalen COM-Port. Nach einer Unterbrechung soll der nächste gültige Scan ohne Programmneustart wieder verarbeitet werden. & \centering \ref{sec:qr} \tabularnewline \hline
+    \raggedright PNOZ~s4 provisorisch befestigt & \raggedright Fester Sitz, zugängliche Klemmen und unveränderte Beschaltung. Beide Antriebe und das Ventil schalten bei Not-Halt ab. Beim Entriegeln bleibt die Anlage stehen. & \centering \ref{sec:pnoz} \tabularnewline \hline
+    \raggedright Lokaler RS232-Anschluss am Rechner erforderlich & \raggedright Auslagern über Ethernet ohne lokalen COM-Port. Nach einer Netzwerkunterbrechung soll das Python-Programm den nächsten gültigen Code ohne Neustart empfangen. & \centering \ref{sec:qr} \tabularnewline \hline
     \raggedright Drei Leitungen des Masters im bewegten Leitungsbündel & \raggedright Weniger mitgeführte Leitungen an der Horizontalachse bei unveränderter Zuordnung und Erreichbarkeit beider IO-Link-Geräte. & \centering \ref{sec:iolink} \tabularnewline \hline
   \end{tabular}
 \end{table}

@@ -34,7 +34,7 @@
 
 
 % Sprachpaket Deutsch ------------------------------------------------------------------------------------------
-\usepackage[ngerman]{babel}
+\usepackage[english,ngerman]{babel}
 % UTF8 und T1 Fontencoding -------------------------------------------------------------------------------------
 
 
@@ -43,7 +43,6 @@
 \usepackage[backend=biber,style=alphabetic]{biblatex}
 
 \addbibresource{content/literature.bib}
-\addbibresource{content/_vorgaenger/literature_vorgaenger.bib} % VORÜBERGEHEND für Platzhaltertexte in Kap. 1/2 – entfernen, sobald eigener Text steht
 
 \usepackage[T1]{fontenc}
 % ToDo Notes ---------------------------------------------------------------------------------------------------
@@ -133,8 +132,6 @@
 %Quellenangabe von Grafiken ------------------------------------------------------------------------------------
 \newcommand*{\quelle}[1]{\footnotesize ~#1}
 %Größe von Abbildungen------------------------------------------------------------------------------------------
-% Roter Hinweiskasten für offene Arbeiten. Vor der Abgabe alle \todobox{...} löschen.
-\newcommand{\todobox}[1]{\par\smallskip\noindent\colorbox{red!15}{\parbox{\dimexpr\textwidth-2\fboxsep}{\textbf{\color{red}TO-DO: #1}}}\par\medskip}
 \newcommand{\imgsmall}{0.25\textwidth}
 \newcommand{\imgmedium}{0.5\textwidth}
 \newcommand{\imgbig}{0.75\textwidth}
@@ -240,11 +237,13 @@
 \begin{document}
 
     % Deckblatt ----------------------------------------------------------------------------------------------------
+    \hypersetup{pageanchor=false}
     \input{content/0_0_1Deckblatt.tex}
 
     % Eidesstattliche Erklärung-------------------------------------------------------------------------------------
     \newpage
     \pagenumbering{Roman}
+    \hypersetup{pageanchor=true}
     \input{content/0_0_2Erklaerung.tex}
 
     % Sperrvermerk ------------------------------------------------------------------------------------------------
@@ -271,8 +270,8 @@
     \newpage
     \tableofcontents
     
-    \setcounter{savepage}{\value{page}}
     \newpage
+    \setcounter{savepage}{\value{page}}
 
     %Beginn der Hauptkapitel-----------------------------------------------------------------------------------------------------
     \pagenumbering{arabic}
@@ -302,7 +301,7 @@
     %\newpage
     %Abbildungsverzeichnis -----------------------------------------------------------------------------------------
     \pagenumbering{Roman}
-    %\setcounter{page}{\value{savepage}+1}
+    \setcounter{page}{\value{savepage}}
     %\listoffigures
 
     %Formelzeichenverzeichnis---------------------------------------------------------------------------------------
