@@ -1,37 +1,27 @@
-% =====================================================================================================
-% Kapitel 7: Fazit und Ausblick                                                 Zielumfang: ca. 2 Seiten
-% Erst ganz am Ende schreiben.
-% =====================================================================================================
-
+% !TeX root = ../Projektarbeit.tex
 \section{Fazit und Ausblick}
 \label{sec:fazit}
 
-\todobox{An Kapitel 7 muss noch gearbeitet werden. Das Fazit fehlt noch, der Ausblick ist begonnen.}
-
 \subsection{Fazit}
-\todobox{Fazit schreiben: Welche der drei Ziele aus Kapitel 1 wurden erreicht? Was sind die wichtigsten Ergebnisse?}
-% INHALT:  - Ziele aus Kapitel 1.3 einzeln aufgreifen: erreicht / teilweise / nicht – mit Beleg
-%          - wichtigste Erkenntnisse, Grenzen der Arbeit (z. B. keine vollständige Validierung
-%            nach DIN EN ISO 13849)
-% UMFANG:  ca. 1 Seite
 
+Die drei in Abschnitt~\ref{sec:zielsetzung} beschriebenen Umbauten ließen sich mit der vorhandenen Steuerung und Sensorik umsetzen. Tabelle~\ref{tab:schwachstellen} bildet die Grundlage für den Vergleich der Ergebnisse mit den Anforderungen.
+
+Das Sicherheitsrelais PNOZ~s4 sitzt fest auf der Hutschiene neben der SPS. Seine Klemmen sind dort leichter zugänglich. Der Ortswechsel erforderte längere Leitungen zum Prototyp. Die elektrische Beschaltung blieb unverändert. Beim Betätigen des Not-Halt-Tasters schalteten beide Achsantriebe ab und die Druckluftzufuhr zum Zylinder wurde unterbrochen. Nach dem Entriegeln blieb das Regalbediengerät im Versuch stehen. Die beobachtete Abschaltwirkung entsprach damit derjenigen vor dem Umbau (vgl. Abschnitt~\ref{sec:pnoz_test}).
+
+Für die Auslagerung per QR-Code genügt nun der Netzwerkanschluss des Rechners. Der Materialname \glqq Buche\grqq{} ließ sich über den Konverter ebenso vollständig empfangen wie zuvor über die direkte serielle Verbindung. Die weitere Verarbeitung erforderte Änderungen auf dem Rechner und in der SPS. Das Python-Programm verarbeitet jetzt auch reine Materialnamen und gibt nur erfolgreich zugeordnete Aufträge frei. In der SPS prüft FB~6 die Belegung anhand der Koordinaten des Auftrags. Die Anlage führte mehrere Aufträge nacheinander aus. Ein unbekannter Code löste keinen Auftrag aus. Bei einem leeren Fach unterblieb die Fahrt und das HMI zeigte eine Meldung an (vgl. Tabelle~\ref{tab:qr_ergebnisse}).
+
+Nach einer Netzwerkunterbrechung nahm der Konverter den Betrieb wieder auf. Ob die Python-Anwendung den nächsten Code ohne Neustart empfangen konnte, ließ sich nicht eindeutig feststellen (vgl. Abschnitt~\ref{sec:qr_wiederaufnahme}). Damit ist der reguläre Betrieb über Ethernet belegt, die automatische Wiederaufnahme des Datenempfangs bleibt offen.
+
+Seit der festen Montage des IO-Link-Masters nahe dem Lichtgitter verläuft nur noch die Leitung zum RFID-Lesekopf durch die horizontale Schleppkette. Zuvor waren es drei Leitungen des Masters (vgl. Tabelle~\ref{tab:iolink_leitungen}). Die SPS konnte weiterhin auf den Lesekopf und das Lichtgitter zugreifen. Bei den Fahrversuchen wirkte der Lauf der Achse leichter und leiser. Das Ausmaß der mechanischen Entlastung lässt sich aus dieser Beobachtung allein nicht beziffern.
+
+\newpage
 \subsection{Ausblick}
-\todobox{Ausblick durchlesen und ergänzen. Es fehlen noch: überwachter Start mit Taster, einkanalige Abschaltung der Motoren und getrennte Bestandsführung in CSV-Datei und SPS.}
-% INHALT:  - offene Punkte und Ideen für die T3200 / Nachfolger
-%            (z. B. Risikobeurteilung, Ziffernfilter/alphanumerische Codes, CSV-Lock, Datenbank)
-%          - aus Interview: Python-Anwendung vom Laptop auf feste Plattform verlagern (PC am Gestell
-%            oder Anbindung direkt in der SPS) → mögliches Thema für die T3200
-% UMFANG:  ca. 1 Seite
-%          - in Kapitel 4 angekündigt und hier noch aufzugreifen: überwachter Start mit Taster,
-%            einkanalige Abschaltung der Motoren
-%          - in Kapitel 5 angekündigt und hier noch aufzugreifen: getrennte Bestandsführung (CSV und SPS)
+\label{sec:ausblick}
 
-Der wichtigste nächste Schritt ist ein vollständiges Auftragsmanagement. Bereits Schaal und Zorko nennen es im Ausblick ihrer ersten Studienarbeit als Ziel \cite{schaal_zorko_t3100}. Mit dem QR-Code-Scanner lassen sich inzwischen einzelne Auslageraufträge auslösen. Eine Verwaltung, in der mehrere Aufträge gesammelt werden, fehlt jedoch noch.
+Für die folgende Studienarbeit ist eine Auftragsverwaltung vorgesehen, wie sie bereits Zorko und Schaal vorgeschlagen haben \cite{schaal_zorko_t3100}. Die jetzige Anwendung kann während einer Fahrt einen weiteren Scan vormerken. Sollen mehrere Ein-, Aus- und Umlageraufträge auf ihre Ausführung warten, muss jeder Auftrag bis zu seinem Abschluss einzeln erkennbar bleiben. Dazu könnte die Steuerung für jeden Auftrag eine Kennung, das Material, den Start- und Zielort sowie den Bearbeitungszustand führen. Am HMI ließen sich wartende Aufträge anzeigen, umordnen und löschen.
 
-Künftig sollen Aufträge zum Einlagern, Auslagern und Umlagern in einer Liste gespeichert und nacheinander ausgeführt werden. Ist ein Auftrag abgeschlossen, startet die Anlage selbstständig den nächsten. Am HMI könnten die offenen Aufträge angezeigt, in ihrer Reihenfolge geändert oder gelöscht werden. Das Auftragsmanagement wird in der folgenden Studienarbeit umgesetzt. Die in dieser Arbeit geschaffene Anbindung des Scanners über das Netzwerk bildet dafür eine Grundlage.
+Mit einer Warteschlange vergrößert sich der zeitliche Abstand zwischen der Erfassung und der Ausführung eines Auftrags. In dieser Zeit kann sich der Lagerbestand ändern. Verweist die CSV-Datei für \glqq Buche\grqq{} noch auf das bisherige Fach, obwohl dort inzwischen ein anderes Material liegt, reicht die Prüfung auf Belegung allein nicht aus (vgl. Abschnitt~\ref{sec:qr_bestand}). Vor der Fahrt ist daher zu prüfen, ob die Koordinaten gültig sind und das angeforderte Material dem angegebenen Fach weiterhin zugeordnet ist. Dafür ist festzulegen, welches System den verbindlichen Bestand führt und wie die Daten nach einer Unterbrechung abgeglichen werden.
 
-Weitere Verbesserungen betreffen das Sicherheitsrelais. Am PILZ PNOZ~s4 sind der Hilfskontakt 41/42 und der Halbleiterausgang Y32 bislang ungenutzt (vgl. Abschnitt~\ref{sec:pnoz_pruefung}). Beide sind für Meldungen vorgesehen. In einem Folgeprojekt könnte einer dieser Ausgänge mit einem digitalen Eingang der SPS verbunden werden. Die Steuerung würde dann erkennen, ob das Sicherheitsrelais ausgelöst hat. Bisher erhält sie darüber keine Rückmeldung.
+Auch bei einer Netzwerkunterbrechung sind der Zustand der Verbindung und der Zustand des Auftrags getrennt zu behandeln. Wird die Verbindung während der Übertragung eines Codes unterbrochen, darf ein verbliebener Teil des Namens nicht mit dem nächsten Scan zusammengefügt werden. Hat die SPS den Auftrag dagegen bereits übernommen, könnte eine erneute Übergabe nach dem Neustart zu einer doppelten Ausführung führen. Eine Rückmeldung der SPS mit der Auftragskennung würde es dem Python-Programm erlauben, den letzten bestätigten Stand abzufragen.
 
-Mit dieser Information ließe sich der Zustand des Not-Halts am HMI anzeigen, was die Fehlersuche erleichtert. Außerdem könnte das SPS-Programm gezielt auf einen Not-Halt reagieren und zum Beispiel den laufenden Auftrag geordnet abbrechen. Die Meldeausgänge dürfen dabei nur zur Information dienen. Die sichere Abschaltung muss weiterhin über die Sicherheitskontakte erfolgen.
-
-Eine weitere Verbesserung betrifft den Schutz der Sicherheitskontakte. Die Betriebsanleitung fordert für induktive Lasten eine geeignete Schutzbeschaltung \cite{pilz_pnoz_s4_grundlagen}, die an der Anlage bisher fehlt. In einem Folgeprojekt sollte sie für die beiden Motoren und das Druckluftventil nachgerüstet werden. Sie begrenzt die Spannungsspitzen beim Abschalten und verringert so den Verschleiß der Kontakte. Zusätzlich sollte geprüft werden, ob vor den Kontakten eine passende Sicherung vorhanden ist. Für die Auslegung müssen zuerst die Nennströme der Motoren ermittelt werden.
+Für die Bedienung wäre es hilfreich, am HMI getrennt anzuzeigen, ob der Scanner Daten liefern kann, ob ein vollständiger Code vorliegt und ob die SPS den Auftrag übernommen hat. Der Bediener könnte dadurch erkennen, ob er einen Code erneut einlesen muss oder ob der Auftrag bereits auf die Freigabe zur Fahrt wartet.

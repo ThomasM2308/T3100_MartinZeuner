@@ -1,24 +1,12 @@
-% ACHTUNG: vorübergehend TEXT DER VORGÄNGER als Platzhalter – vor der Abgabe durch eigenen Text ersetzen.
-\section*{Zusammenfassung} 
+% !TeX root = ../Projektarbeit.tex
+\section*{Zusammenfassung}
 
-\noindent\colorbox{red!15}{\parbox{\dimexpr\textwidth-2\fboxsep}{\textbf{\color{red}PLATZHALTER: Text der Vorgängerarbeit (Schaal \& Zorko) – vor der Abgabe vollständig durch eigenen Text ersetzen!}}}
+Das automatisierte Modell-Hochregallager der DHBW Ravensburg wurde am Campus Friedrichshafen in mehreren Studienarbeiten erweitert. Zu Beginn dieser Arbeit war das Sicherheitsrelais provisorisch befestigt und die horizontale Schleppkette bot zu wenig Platz für die Leitungen. Für die Auslagerung per QR-Code benötigte der Rechner zusätzlich zum Netzwerkanschluss eine serielle Schnittstelle. Untersucht wurde, wie sich diese drei Einschränkungen mit der vorhandenen Steuerung und Sensorik beheben lassen.
 
-Diese Studienarbeit befasst sich mit der Weiterentwicklung eines automatisierten
-Modell-Hochregallagers an der Dualen Hochschule Baden-Württemberg. Ziel ist es,
-bestehende Funktionen um sichere und strukturierte Erweiterungen zu ergänzen und
-das System stärker an industrielle Anforderungen anzupassen. Der Fokus liegt auf der
-Integration einer sicherheitsgerichteten Lichtschranke, der Umsetzung eines internen
-Umlagerungsprozesses sowie der Optimierung der SPS-Programmstruktur durch den
-Einsatz der Programmiersprache Structured Text (ST). Die Lichtschranke wird über
-IO-Link an eine Siemens S7-1500 angebunden und mithilfe geeigneter Prozesswerte
-in die Sicherheitslogik integriert. Durch eine gezielte Auswertung des Prozesswertes
-„Number of Beams Occupied“ kann der Gefahrenbereich zuverlässig überwacht und bei
-unzulässigen Eingriffen eine automatische Abschaltung ausgelöst werden. Die Sicher
-heitsfunktion ist vollständig in die bestehende Steuerungsarchitektur eingebettet und
-mit dem Störungsmanagement gekoppelt. Ergänzend wird ein Umlagerungsprozess
-realisiert, der die interne Verlagerung von Lagergütern ermöglicht. Eine eigenständige
-Schrittkette stellt einen sicheren und flexiblen Ablauf des Prozesses sicher und berück
-sichtigt sowohl die Bewegungslogik der Achsen als auch das Lagerplatzmanagement.
-Insgesamt wird das Hochregallagersystem funktional, sicherheitstechnisch und struk
-turell erweitert und bildet eine belastbare Grundlage für zukünftige, auftragsbasierte
-Erweiterungen
+Dazu wurden die Klemmenbelegung des Sicherheitsrelais und die Leitungswege des IO-Link-Masters vor und nach dem Umbau verglichen. Für die Umstellung des Scanners diente die serielle Übertragung eines Materialnamens als Referenz. Die anschließenden Versuche umfassten die Zuordnung zum Lagerplatz, die Belegungsprüfung in der Steuerung und die Auslagerung.
+
+Das Sicherheitsrelais sitzt nun bei unveränderter Beschaltung auf der Hutschiene neben der Steuerung. Beim Betätigen des Not-Halt-Tasters schalteten beide Achsantriebe ab und die Druckluftzufuhr zum Zylinder wurde unterbrochen. Durch die ortsfeste Montage des IO-Link-Masters verringerte sich die Zahl seiner Leitungen in der horizontalen Schleppkette von drei auf eine. Die Steuerung konnte weiterhin auf das Lichtgitter und den RFID-Lesekopf zugreifen.
+
+Ein RS232-Ethernet-Konverter überträgt die Scannerdaten nun über das Anlagennetz. Nach der Umstellung des Konverters auf 19\,200\,Bd empfing der Rechner den Materialnamen vollständig. Das geänderte Python-Programm ordnet nun auch Namen ohne Ziffern einem Lagerplatz zu. In der Steuerung wurde die Belegungsprüfung auf die Koordinaten des jeweiligen Auftrags umgestellt. Anschließend führte die Anlage mehrere Auslageraufträge nacheinander aus. Bei unbekannten Codes und leeren Fächern unterblieb die Fahrt.
+
+Nach einer Netzwerkunterbrechung war der Konverter wieder betriebsbereit. Ob das Python-Programm den nächsten Code ohne Neustart verarbeiten konnte, ließ sich nicht eindeutig feststellen.
